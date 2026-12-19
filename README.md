@@ -58,6 +58,67 @@ docker compose run --rm app review T-001 --reject "mauvaise fonction"   # rejete
 
 Avec Docker, le fichier de `--edit` doit être dans `runs/`, le dossier partagé avec le conteneur. `process --auto-approve` valide sans relecture humaine : c'est réservé aux campagnes d'évaluation.
 
+## Mesurer l'agent
+
+Une campagne traite tous les tickets annotés d'un dossier, plusieurs fois, sans relecture humaine, puis compare les résultats à la vérité. Le modèle doit tourner comme pour `process`.
+
+```bash
+docker compose run --rm app campaign data/tickets --runs 3 --out runs/campagne
+```
+
+`data/tickets` (37 tickets) sert à mesurer. `data/dev` (32 tickets) sert à régler les prompts : régler sur les tickets de mesure fausserait les résultats.
+
+Chaque `<id>.eml` a son annotation `<id>.json` : soit les règles de nétiquette enfreintes, soit la liste des problèmes.
+
+```json
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": ["all_equal"],
+      "file": "array_is_sorted.c", "function": "in_order", "line": 5,
+      "error_type": "wrong-condition",
+      "fix": ["return left <= right;"]
+    },
+    {"category": "notation"}
+  ]
+}
+```
+
+Un ticket est réussi quand le verdict de nétiquette est exact et que chaque problème est trouvé, sans problème en trop :
+
+| Catégorie | Le problème est réussi quand la catégorie est juste et que |
+|---|---|
+| `code` | le fichier, la fonction et la ligne (±2) sont justes |
+| `trace` | le test échoué est juste ; la localisation du bug est comptée à part |
+| `notation` | le brouillon renvoie au responsable d'atelier |
+| `out_of_scope` | le brouillon rappelle la règle des permanences |
+
+La campagne écrit `results.csv` (une ligne par ticket et par lancer) et `metrics.json` (moyenne et écart-type entre lancers). Une panne est un ticket interrompu par une erreur, ou une étape du modèle restée sans réponse valide. Le coût est estimé en secondes de calcul du modèle.
+
+La même commande reprend une campagne interrompue, et retraite seulement un ticket dont le mail a changé. Corriger une annotation ne relance pas le modèle. Après un changement de prompt ou de code, donner un autre nom à `--variant`, sinon les anciens résultats sont repris.
+
+Sur un Mac portable, garder le capot ouvert et le chargeur branché : la veille met la campagne en pause. `caffeinate -i` empêche la veille automatique, pas celle du capot fermé.
+
+Si le serveur de modèle ne répond plus, la campagne s'arrête sans enregistrer le ticket en cours. Pour mesurer à nouveau un ticket, supprimer son `observation.json`.
+
+La variante `memory` a besoin d'une mémoire déjà remplie, qui ne change plus pendant la campagne. Elle vient d'un autre jeu de tickets : on garde les réponses dont le diagnostic est conforme à l'annotation, qui joue le rôle de l'assistant.
+
+```bash
+docker compose run --rm app campaign data/dev --runs 1 --variant planner --out runs/dev
+docker compose run --rm app fill-memory data/dev --source runs/dev --out runs/campagne
+docker compose run --rm app campaign data/tickets --runs 3 --variant memory --out runs/campagne
+```
+
+Pour refaire les six mesures de la section Résultats, lancer la campagne une fois par variante : `--variant base-tri`, `tools-tri`, `critique-tri`, `planner-tri`, puis `memory-tri` une fois la mémoire remplie. Le suffixe sert seulement à séparer les mesures. Compter 3 à 5 heures par variante sur la machine utilisée. La mesure `base` vient de la version d'avant la correction du classement : le code actuel ne la reproduit pas.
+
+`runs/` n'est pas versionné, car il contient le code des élèves. Pour garder les chiffres d'une campagne, copier seulement ses trois fichiers sans texte d'élève :
+
+```bash
+mkdir -p results/campagne && cp runs/campagne/{results.csv,metrics.json,costs.csv} results/campagne/
+```
+
 ## Résultats
 
 Campagne du 16 au 18 décembre : 37 tickets de mesure, 3 lancers par variante, `qwen3:8b` sur un Mac M5 (24 Go). Moyenne ± écart-type entre lancers.
