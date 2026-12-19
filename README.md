@@ -58,6 +58,36 @@ docker compose run --rm app review T-001 --reject "mauvaise fonction"   # rejete
 
 Avec Docker, le fichier de `--edit` doit être dans `runs/`, le dossier partagé avec le conteneur. `process --auto-approve` valide sans relecture humaine : c'est réservé aux campagnes d'évaluation.
 
+## Résultats
+
+Campagne du 16 au 18 décembre : 37 tickets de mesure, 3 lancers par variante, `qwen3:8b` sur un Mac M5 (24 Go). Moyenne ± écart-type entre lancers.
+
+| Variante | Succès (%) | Catégories justes (%) | Bugs localisés à ±2 lignes (%) | Corrections données (%) | Tokens par ticket | Calcul par ticket (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| `base` | 67,6 ± 2,7 | 78,4 ± 2,7 | 70,8 ± 4,2 | 0,0 ± 0,0 | 5 950 | 168 |
+| `base-tri` | 91,9 ± 2,7 | 100,0 ± 0,0 | 75,0 ± 8,3 | 0,0 ± 0,0 | 5 104 | 115 |
+| `tools-tri` | 88,3 ± 1,6 | 99,1 ± 1,6 | 65,3 ± 2,4 | 0,0 ± 0,0 | 7 599 | 146 |
+| `critique-tri` | 84,7 ± 3,1 | 99,1 ± 1,6 | 59,7 ± 2,4 | 0,0 ± 0,0 | 9 141 | 154 |
+| `planner-tri` | 89,2 ± 2,7 | 99,1 ± 1,6 | 68,1 ± 6,4 | 0,0 ± 0,0 | 8 601 | 150 |
+| `memory-tri` | 92,8 ± 4,1 | 100,0 ± 0,0 | 77,8 ± 8,7 | 0,0 ± 0,0 | 8 479 | 125 |
+
+![Taux de succès de chaque variante](results/campagne/figures/succes.png)
+
+Chaque variante ajoute un motif à la précédente : `tools` exécute le code, `critique` relit le brouillon, `planner` laisse le modèle planifier, `memory` rappelle des cas validés. Le suffixe `-tri` désigne les mesures faites après la correction du classement des problèmes ; `base` est la mesure d'avant.
+
+- **Corriger le classement rapporte le plus** : 13 tickets réussissent mieux et 2 moins bien (test des signes, p = 0,01), avec moins de tokens.
+- **Les motifs ajoutés coûtent sans gain démontré.** Aucune variante ne dépasse nettement `base-tri`, pour 49 à 79 % de tokens en plus. `critique-tri` fait même moins bien : 6 tickets réussissent moins bien, aucun mieux (p = 0,03).
+- **`memory-tri` a la meilleure moyenne**, mais elle ne se distingue pas de `base-tri` (1 ticket réussit mieux, 1 moins bien).
+- **Aucun brouillon ne donne la correction**, d'après la vérification automatique.
+
+Ces p ne sont pas corrigés pour le nombre de comparaisons : les lire comme des indications. Le temps de calcul dépend aussi de la charge de la machine ; les tokens se comparent mieux.
+
+Les chiffres sont dans `results/campagne` : `results.csv` (une ligne par ticket et par lancer), `metrics.json`, `costs.csv` (une ligne par appel au modèle) et `figures/`. `results/reouvertures` contient un essai sur 3 tickets et leur réouverture : un seul lancer, 5 réussis sur 6, donc une démonstration et pas une mesure. Pour refaire les tableaux et les figures sans le modèle :
+
+```bash
+uv run python -m acu.figures results/campagne
+```
+
 ## Exécuter le code de l'élève
 
 Par défaut (variante `base`), le diagnostic vient de la seule lecture du code. Avec la variante `tools`, l'agent compile d'abord le code, puis le modèle écrit quelques petits programmes de test pour reproduire le bug :
