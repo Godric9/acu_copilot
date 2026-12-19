@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "duplicates_at_start",
+        "all_equal"
+      ],
+      "file": "array_is_sorted.c",
+      "function": "in_order",
+      "line": 5,
+      "error_type": "wrong-condition",
+      "fix": [
+        "return left <= right;"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [STRINGS][COURS] Chaîne littérale ou tableau de char
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+J'ai une question de cours qui n'est pas liée à un exercice précis.
+Je n'arrive pas à bien voir la différence entre déclarer une chaîne avec
+un pointeur sur char et la déclarer avec un tableau de char. Dans les
+deux cas je peux l'afficher avec printf, mais on nous a dit que le
+premier cas pose problème dès qu'on veut modifier un caractère.
+
+Pourquoi est-ce que ça se passe comme ça ? Où est stockée la chaîne dans
+chaque cas ?
+
+Merci d'avance pour vos explications.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC

@@ -1,0 +1,74 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [STATS][CODE] Résultat faux sur de gros relevés
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma fonction count_above_mean marche sur tous mes essais, sauf quand les
+relevés sont gros : avec trois relevés égaux à 2000000000 elle me donne
+3 alors que ça devrait faire 0. Avec des petites valeurs tout est juste.
+
+Mon code est bon, je suis sûr que c'est une histoire de compilateur sur
+les machines de l'école. Je n'ai pas encore lancé la moulinette, je veux
+d'abord que ce cas soit réglé. Je rends ce soir, donc si vous pouvez
+regarder vite ce serait super.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="readings.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int sum_readings(const int *readings, size_t len)
+{
+    int total = 0;
+
+    for (size_t i = 0; i < len; i++)
+        total += readings[i];
+    return total;
+}
+
+int mean_reading(const int *readings, size_t len)
+{
+    if (len == 0)
+        return 0;
+    return sum_readings(readings, len) / (int)len;
+}
+
+int count_above_mean(const int *readings, size_t len)
+{
+    int mean = mean_reading(readings, len);
+    int count = 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        if (readings[i] > mean)
+            count++;
+    }
+    return count;
+}
+
+int max_reading(const int *readings, size_t len)
+{
+    int best = 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        if (i == 0 || readings[i] > best)
+            best = readings[i];
+    }
+    return best;
+}
+--acu-boundary--

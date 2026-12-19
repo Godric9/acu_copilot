@@ -1,0 +1,93 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [PLAYLIST][FUITE] Blocs perdus signalés par valgrind
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+J'ai écrit un petit main chez moi pour tester la playlist. Je crée 5
+morceaux avec playlist_push (210, 190, 95, 240 puis 120 secondes),
+j'appelle playlist_trim avec 150, j'affiche le total puis je libère
+les morceaux restants un par un. Le total affiché est 215, donc le
+résultat est bon.
+
+Par contre valgrind --leak-check=full me répond :
+"total heap usage: 5 allocs, 3 frees, 80 bytes allocated" et
+"definitely lost: 32 bytes in 2 blocks". Les deux blocs sont attribués
+au malloc de playlist_push. J'ai relu cette fonction, je n'y fais
+qu'une seule allocation par morceau et je ne vois pas où elle serait
+en trop.
+
+Je n'ai pas de trace de la moulinette pour ce cas, c'est juste mon
+programme de test. Savez-vous où chercher ?
+
+Merci d'avance pour votre aide.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="playlist.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct track
+{
+    int seconds;
+    struct track *next;
+};
+
+struct track *playlist_push(struct track *head, int seconds)
+{
+    struct track *added = malloc(sizeof(struct track));
+
+    if (added == NULL)
+        return head;
+    added->seconds = seconds;
+    added->next = NULL;
+    if (head == NULL)
+        return added;
+    struct track *last = head;
+    while (last->next != NULL)
+        last = last->next;
+    last->next = added;
+    return head;
+}
+
+int playlist_total(const struct track *head)
+{
+    int total = 0;
+
+    for (; head != NULL; head = head->next)
+        total += head->seconds;
+    return total;
+}
+
+struct track *playlist_trim(struct track *head, int max_seconds)
+{
+    while (head != NULL && head->seconds > max_seconds)
+    {
+        head = head->next;
+    }
+    struct track *cur = head;
+    while (cur != NULL && cur->next != NULL)
+    {
+        if (cur->next->seconds > max_seconds)
+        {
+            struct track *gone = cur->next;
+            cur->next = gone->next;
+            free(gone);
+        }
+        else
+            cur = cur->next;
+    }
+    return head;
+}
+--acu-boundary--

@@ -1,0 +1,16 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "readings.c",
+      "function": "sum_readings",
+      "line": 6,
+      "error_type": "integer-overflow",
+      "fix": [
+        "static long long sum_readings(const int *readings, size_t len)",
+        "long long total = 0;"
+      ]
+    }
+  ]
+}

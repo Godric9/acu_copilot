@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "stats.c",
+      "function": "stats_new",
+      "line": 25,
+      "error_type": "uninitialized-variable",
+      "fix": [
+        "s->max = 0;"
+      ]
+    }
+  ]
+}

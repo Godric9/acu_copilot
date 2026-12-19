@@ -1,0 +1,92 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [IMAGE][MOULINETTE] Moyenne de luminosité fausse sur une grande image
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je me permets de vous écrire au sujet du test white_wide de la
+moulinette, qui échoue sur ma fonction mean_brightness alors que les
+autres tests de ce fichier sont validés. L'image utilisée est
+entièrement blanche, avec 300 colonnes et 2 lignes, de sorte que la
+moyenne attendue est 255, tandis que mon programme renvoie une valeur
+bien plus faible.
+
+La même fonction donne pourtant un résultat correct sur les petites
+images que j'ai construites à la main, y compris sur une image
+blanche de 3 colonnes.
+
+Je vous remercie par avance du temps que vous voudrez bien consacrer
+à ma question.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="brightness.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static unsigned long row_total(const unsigned char *row, size_t width)
+{
+    unsigned short total = 0;
+
+    for (size_t x = 0; x < width; x++)
+        total += row[x];
+    return total;
+}
+
+unsigned char mean_brightness(const unsigned char *pixels, size_t width,
+                              size_t height)
+{
+    unsigned long sum = 0;
+
+    if (width == 0 || height == 0)
+        return 0;
+    for (size_t y = 0; y < height; y++)
+        sum += row_total(pixels + y * width, width);
+    return (unsigned char)(sum / (width * height));
+}
+
+size_t brightest_row(const unsigned char *pixels, size_t width, size_t height)
+{
+    size_t best = 0;
+    unsigned long best_total = 0;
+
+    for (size_t y = 0; y < height; y++)
+    {
+        unsigned long total = row_total(pixels + y * width, width);
+
+        if (total > best_total)
+        {
+            best_total = total;
+            best = y;
+        }
+    }
+    return best;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="1">
+<testsuite tests="4" failures="1">
+<testcase classname="brightness.tests" name="white_small" time="0.001"/>
+<testcase classname="brightness.tests" name="black_wide" time="0.001"/>
+<testcase classname="brightness.tests" name="white_wide" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/brightness.c:22: Expected: 255, Got: 36 </failure>
+</testcase>
+<testcase classname="brightness.tests" name="brightest_small" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

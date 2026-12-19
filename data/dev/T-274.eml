@@ -1,0 +1,108 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [DFA][MOULINETTE] Compteur d'étapes, mise en forme et une question
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Trois choses, dans l'ordre.
+
+1) Les tests steps_count et steps_twice échouent : après avoir donné
+"abba" à mon automate, dfa_steps me renvoie un nombre négatif énorme
+au lieu de 4. Les trois autres tests passent. Je suspecte la boucle de
+dfa_feed, mais en la relisant elle incrémente bien d->steps à chaque
+lettre.
+
+2) Il y a aussi une ligne clang_format qui échoue dans la trace. Je ne
+vois pas ce qu'elle me reproche, j'ai indenté tout mon fichier de la
+même façon.
+
+3) Question de cours sans rapport avec mon code : est-ce qu'un automate
+fini peut reconnaître les mots de parenthèses bien équilibrées ? Mon
+chargé de TD dit que non mais je n'ai pas compris pourquoi.
+
+Merci pour votre temps,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="dfa.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct dfa
+{
+    int state;
+    int steps;
+};
+
+struct dfa *dfa_create(void)
+{
+    struct dfa *d = malloc(sizeof(struct dfa));
+
+    if (!d)
+        return NULL;
+    d->state = 0;
+    return d;
+}
+
+static int next_state(int state, char c)
+{
+    if (c == 'a')
+        return 1 - state;
+    return state;
+}
+
+void dfa_feed(struct dfa *d, const char *word)
+{
+    for (size_t i = 0; word[i] != '\0'; i++)
+    {
+        d->state = next_state(d->state, word[i]);
+        d->steps++;
+    }
+}
+
+int dfa_accepts(const struct dfa *d)
+{
+    return d->state == 0;
+}
+
+int dfa_steps(const struct dfa *d)
+{
+    return d->steps;
+}
+
+void dfa_destroy(struct dfa *d)
+{
+    free(d);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="6" failures="3">
+<testsuite tests="6" failures="3">
+<testcase classname="dfa.tests" name="accepts_empty" time="0.001"/>
+<testcase classname="dfa.tests" name="accepts_even" time="0.001"/>
+<testcase classname="dfa.tests" name="rejects_odd" time="0.001"/>
+<testcase classname="dfa.tests" name="steps_count" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/dfa.c:32: Expected: 4, Got: -1094795582 </failure>
+</testcase>
+<testcase classname="dfa.tests" name="steps_twice" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/dfa.c:42: Expected: 4, Got: -1094795582 </failure>
+</testcase>
+<testcase classname="dfa.tests" name="clang_format" time="0.001">
+<failure message="Style check failed." type="style">dfa.c is not formatted like the reference style </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

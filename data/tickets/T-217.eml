@@ -1,0 +1,87 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [STATS][CODE] Pic faux sur un relevé vide
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+La trace est verte, 4 tests sur 4, donc la moulinette ne trouve rien.
+Mais chez moi, quand je donne un relevé vide à stats_new, stats_peak
+me renvoie un nombre bizarre au lieu de 0. Sur les autres tableaux
+tout va bien.
+
+stats_peak ne fait que lire un champ, je ne vois pas comment elle
+pourrait se tromper. C'est sûrement mon compilateur ou ma machine.
+Merci de me dire ce qui cloche.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="stats.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct stats
+{
+    size_t count;
+    long long total;
+    int max;
+};
+
+static void add_value(struct stats *s, int value)
+{
+    s->total += value;
+    if (value > s->max)
+        s->max = value;
+}
+
+struct stats *stats_new(const int *values, size_t len)
+{
+    struct stats *s = malloc(sizeof(*s));
+
+    if (s == NULL)
+        return NULL;
+    s->count = len;
+    s->total = 0;
+    if (len > 0)
+        s->max = values[0];
+    for (size_t i = 0; i < len; i++)
+        add_value(s, values[i]);
+    return s;
+}
+
+int stats_peak(const struct stats *s)
+{
+    return s->max;
+}
+
+int stats_mean(const struct stats *s)
+{
+    if (s->count == 0)
+        return 0;
+    return (int)(s->total / (long long)s->count);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="stats.tests" name="peak_basic" time="0.001"/>
+<testcase classname="stats.tests" name="peak_negative" time="0.001"/>
+<testcase classname="stats.tests" name="mean_basic" time="0.001"/>
+<testcase classname="stats.tests" name="mean_empty" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

@@ -1,0 +1,22 @@
+From: dark_xav <darkxav99@gmail.com>
+To: assistants@tickets.example
+Subject: Conversion hexa vers entier
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Petite question de cours sur la lecture de nombres écrits en
+hexadécimal dans un fichier texte. Est-ce qu'on a le droit d'utiliser
+sscanf avec %x, ou est-ce qu'il vaut mieux parcourir la chaîne
+caractère par caractère ? Je ne sais pas ce qui est attendu, ni ce qui
+est le plus sûr si le fichier contient des lignes mal formées.
+
+Même chose pour les majuscules et les minuscules : faut-il accepter les
+deux, "ff" comme "FF" ?
+
+Merci d'avance,
+
+-- 
+Xav

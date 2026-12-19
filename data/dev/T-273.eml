@@ -1,0 +1,153 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [BITMAP][ASAN] Débordement de tas dans l'ajout de créneaux
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonsoir,
+
+Je travaille sur ma gestion de disponibilités (bitmap.c et roster.c).
+Tous les tests de la moulinette passent, mais avec mon propre
+programme compilé en -fsanitize=address j'obtiens un
+heap-buffer-overflow quand j'ajoute des créneaux depuis une liste prévue
+pour une journée plus longue que celle de départ, par exemple 64
+créneaux dans une journée de 16.
+
+ASan met bitmap_or en haut de sa pile d'appels, mais cette fonction est
+juste une boucle de OU, je ne vois pas comment elle pourrait déborder.
+Je pense plutôt que add_slots lui passe un mauvais pointeur, ou que
+bitmap_create alloue trop peu pour les grandes tailles. J'ai essayé
+d'agrandir l'allocation dans bitmap_create et ça plante pareil.
+
+Si quelqu'un peut regarder, merci beaucoup.
+
+Xavier
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="bitmap.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct bitmap
+{
+    size_t nbits;
+    size_t nbytes;
+    unsigned char *bytes;
+};
+
+static size_t smaller(size_t a, size_t b)
+{
+    return a < b ? a : b;
+}
+
+struct bitmap *bitmap_create(size_t nbits)
+{
+    struct bitmap *b = malloc(sizeof(struct bitmap));
+
+    if (!b)
+        return NULL;
+    b->nbits = nbits;
+    b->nbytes = (nbits + 7) / 8;
+    b->bytes = calloc(b->nbytes, 1);
+    if (!b->bytes)
+    {
+        free(b);
+        return NULL;
+    }
+    return b;
+}
+
+void bitmap_free(struct bitmap *b)
+{
+    free(b->bytes);
+    free(b);
+}
+
+void bitmap_set(struct bitmap *b, size_t i)
+{
+    if (i < b->nbits)
+        b->bytes[i / 8] |= (unsigned char)(1u << (i % 8));
+}
+
+int bitmap_get(const struct bitmap *b, size_t i)
+{
+    if (i >= b->nbits)
+        return 0;
+    return (b->bytes[i / 8] >> (i % 8)) & 1;
+}
+
+void bitmap_or(struct bitmap *dst, const struct bitmap *src)
+{
+    for (size_t i = 0; i < src->nbytes; i++)
+        dst->bytes[i] |= src->bytes[i];
+}
+
+void bitmap_and(struct bitmap *dst, const struct bitmap *src)
+{
+    size_t i = 0;
+
+    for (; i < smaller(dst->nbytes, src->nbytes); i++)
+        dst->bytes[i] &= src->bytes[i];
+    for (; i < dst->nbytes; i++)
+        dst->bytes[i] = 0;
+}
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="roster.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+struct bitmap;
+
+struct bitmap *bitmap_create(size_t nbits);
+void bitmap_free(struct bitmap *b);
+void bitmap_set(struct bitmap *b, size_t i);
+int bitmap_get(const struct bitmap *b, size_t i);
+void bitmap_or(struct bitmap *dst, const struct bitmap *src);
+
+static void mark_all(struct bitmap *b, const size_t *slots, size_t n)
+{
+    for (size_t i = 0; i < n; i++)
+        bitmap_set(b, slots[i]);
+}
+
+int add_slots(struct bitmap *day, const size_t *slots, size_t n, size_t nbits)
+{
+    struct bitmap *extra = bitmap_create(nbits);
+
+    if (!extra)
+        return -1;
+    mark_all(extra, slots, n);
+    bitmap_or(day, extra);
+    bitmap_free(extra);
+    return 0;
+}
+
+int is_free(const struct bitmap *day, size_t slot)
+{
+    return !bitmap_get(day, slot);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="roster.tests" name="same_size" time="0.001"/>
+<testcase classname="roster.tests" name="smaller_list" time="0.001"/>
+<testcase classname="roster.tests" name="empty_list" time="0.001"/>
+<testcase classname="roster.tests" name="two_additions" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

@@ -1,0 +1,83 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [REGISTRE][MOULINETTE] Test unknown_id qui plante
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour, je suis bloqué sur dup_owner.
+
+Trois tests sur quatre passent (first_id, last_id et
+copy_is_independent). Le dernier, unknown_id, plante : dans la trace il
+y a "UndefinedBehaviorSanitizer: null pointer passed as argument 1" et
+pas de ligne Expected/Got comme pour les autres, donc je ne sais pas ce
+qu'il a reçu.
+
+Ce que je comprends du test : on cherche un id qui n'est pas dans le
+tableau, et on doit renvoyer NULL. Dans mon code je cherche d'abord le
+nom avec lookup, puis je fais la copie avec copy_text. J'ai pensé que
+c'était copy_text le problème alors j'ai essayé de lui donner une
+taille de plus, ça n'a rien changé.
+
+Merci pour votre aide
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="registry.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const char *lookup(const int *ids, const char *const *names,
+                          size_t n, int id)
+{
+    for (size_t i = 0; i < n; i++)
+    {
+        if (ids[i] == id)
+            return names[i];
+    }
+    return NULL;
+}
+
+static char *copy_text(const char *text, size_t len)
+{
+    char *copy = malloc(len + 1);
+
+    if (copy == NULL)
+        return NULL;
+    memcpy(copy, text, len);
+    copy[len] = '\0';
+    return copy;
+}
+
+char *dup_owner(const int *ids, const char *const *names, size_t n, int id)
+{
+    const char *owner = lookup(ids, names, n, id);
+    size_t len = strlen(owner);
+
+    return copy_text(owner, len);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="1">
+<testsuite tests="4" failures="1">
+<testcase classname="registry.tests" name="first_id" time="0.001"/>
+<testcase classname="registry.tests" name="last_id" time="0.001"/>
+<testcase classname="registry.tests" name="copy_is_independent" time="0.001"/>
+<testcase classname="registry.tests" name="unknown_id" time="0.001">
+<error message="The test did not finish." type="crash">UndefinedBehaviorSanitizer: null pointer passed as argument 1, which is declared to never be null </error>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

@@ -1,0 +1,82 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [BRACKET][MOULINETTE] Parenthèses équilibrées et mémoire
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonsoir,
+
+Ma fonction brackets_balanced passe tous les tests de la moulinette, je vous joins le code et la trace. Par contre je me demande si j'ai le droit d'allouer un tampon de la taille de toute la chaîne pour ma pile, ou si c'est considéré comme du gaspillage.
+
+Mon camarade a fait la sienne avec un compteur par type de parenthèse, mais ça ne gère pas l'ordre ("([)]") et je ne veux pas faire pareil.
+
+Est-ce que vous pensez que ma solution est correcte pour une chaîne de plusieurs millions de caractères ? Merci d'avance.
+
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="brackets.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+#include <string.h>
+
+static char closing_of(char open)
+{
+    if (open == '(')
+        return ')';
+    if (open == '[')
+        return ']';
+    if (open == '{')
+        return '}';
+    return '\0';
+}
+
+static int is_closing(char c)
+{
+    return c == ')' || c == ']' || c == '}';
+}
+
+int brackets_balanced(const char *text)
+{
+    size_t len = strlen(text);
+    char *stack = malloc(len + 1);
+    size_t depth = 0;
+    int ok = 1;
+
+    if (stack == NULL)
+        return -1;
+    for (size_t i = 0; ok && text[i] != '\0'; i++)
+    {
+        if (closing_of(text[i]) != '\0')
+            stack[depth++] = closing_of(text[i]);
+        else if (is_closing(text[i]))
+        {
+            if (depth == 0 || stack[depth - 1] != text[i])
+                ok = 0;
+            else
+                depth--;
+        }
+    }
+    free(stack);
+    return ok && depth == 0;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="brackets.tests" name="empty_text" time="0.001"/>
+<testcase classname="brackets.tests" name="nested_ok" time="0.001"/>
+<testcase classname="brackets.tests" name="wrong_order" time="0.001"/>
+<testcase classname="brackets.tests" name="missing_close" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

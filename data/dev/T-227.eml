@@ -1,0 +1,92 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TODO][MOULINETTE] Retrait d'une tâche et question de cours
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+J'ai deux questions, la première sur mon code et la seconde sur le
+cours.
+
+1) Ma fonction todo_remove doit renvoyer la position de la tâche
+retirée (0 pour la première) ou -1 si l'identifiant n'existe pas. Chez
+moi, avec la liste 1, 2, 3, retirer l'identifiant 3 renvoie bien 2 et
+retirer le 2 renvoie bien 1. Mais quand je retire l'identifiant 1, la
+tâche disparaît bien de la liste (je l'affiche juste après) alors que
+la fonction renvoie -1, comme si elle n'existait pas. Je n'ai pas de
+trace de la moulinette pour ce cas, je l'ai vu avec mon propre main.
+
+2) Séparément : quand on a le choix, est-ce qu'il vaut mieux une liste
+simplement chaînée ou doublement chaînée ? Je n'ai pas bien compris
+dans quels cas la deuxième est vraiment utile.
+
+Merci et bonne soirée,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="todo.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct item
+{
+    int id;
+    struct item *next;
+};
+
+struct item *todo_add(struct item *head, int id)
+{
+    struct item *added = malloc(sizeof(struct item));
+
+    if (added == NULL)
+        return head;
+    added->id = id;
+    added->next = head;
+    return added;
+}
+
+int todo_remove(struct item **head, int id)
+{
+    struct item *cur = *head;
+    int index = 1;
+
+    if (cur != NULL && cur->id == id)
+    {
+        *head = cur->next;
+        free(cur);
+        return -1;
+    }
+    while (cur != NULL && cur->next != NULL)
+    {
+        if (cur->next->id == id)
+        {
+            struct item *gone = cur->next;
+            cur->next = gone->next;
+            free(gone);
+            return index;
+        }
+        cur = cur->next;
+        index++;
+    }
+    return -1;
+}
+
+void todo_clear(struct item *head)
+{
+    while (head != NULL)
+    {
+        struct item *next = head->next;
+        free(head);
+        head = next;
+    }
+}
+--acu-boundary--

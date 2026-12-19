@@ -1,0 +1,16 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "playlist.c",
+      "function": "playlist_trim",
+      "line": 39,
+      "error_type": "memory-leak",
+      "fix": [
+        "struct track *old = head;",
+        "free(old);"
+      ]
+    }
+  ]
+}

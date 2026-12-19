@@ -1,0 +1,70 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [RUNS][AIDE] Exercice sur les séries de relevés
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je suis bloqué sur l'exercice des séries de relevés et je n'ai plus le
+temps de chercher. Mon code est sûrement presque bon, c'est la
+correction qui ne passe pas chez moi.
+
+Je vous mets mon fichier runs.c en pièce jointe. Est-ce que vous pouvez
+le déboguer à ma place et me renvoyer la version qui marche ? Ça
+m'aiderait beaucoup.
+
+Merci,
+Xavier
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="runs.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int same_as_next(const int *readings, size_t i)
+{
+    return readings[i] == readings[i + 1];
+}
+
+size_t count_runs(const int *readings, size_t len)
+{
+    size_t runs = 0;
+
+    if (len == 0)
+        return 0;
+    runs = 1;
+    for (size_t i = 0; i + 1 < len; i++)
+    {
+        if (!same_as_next(readings, i))
+            runs++;
+    }
+    return runs;
+}
+
+size_t longest_run(const int *readings, size_t len)
+{
+    size_t best = 0;
+    size_t current = 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        if (i > 0 && readings[i] == readings[i - 1])
+            current++;
+        else
+            current = 1;
+        if (current > best)
+            best = current;
+    }
+    return best;
+}
+--acu-boundary--

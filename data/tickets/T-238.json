@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "fields.c",
+      "function": "copy_field",
+      "line": 20,
+      "error_type": "missing-nul-terminator",
+      "fix": [
+        "dst[len] = '\\0';"
+      ]
+    }
+  ]
+}

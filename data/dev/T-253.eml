@@ -1,0 +1,54 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [SIZES][MOULINETTE] Mauvais résultat pour certains suffixes
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma fonction size_to_bytes renvoie une valeur fausse pour certaines
+entrées. "3M" devrait donner 3145728 et je trouve 3072000, alors que
+"2K" et "1G" sont corrects. Je soupçonne mon parsing du nombre mais je
+n'ai rien vu d'anormal.
+
+Merci.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="sizes.c"
+Content-Transfer-Encoding: 8bit
+
+static unsigned long unit_factor(char unit)
+{
+    switch (unit)
+    {
+    case 'K':
+        return 1024UL;
+    case 'M':
+        return 1024UL * 1000;
+    case 'G':
+        return 1024UL * 1024 * 1024;
+    default:
+        return 1;
+    }
+}
+
+unsigned long size_to_bytes(const char *text)
+{
+    unsigned long value = 0;
+
+    while (*text >= '0' && *text <= '9')
+    {
+        value = value * 10 + (unsigned long)(*text - '0');
+        text++;
+    }
+    return value * unit_factor(*text);
+}
+--acu-boundary--

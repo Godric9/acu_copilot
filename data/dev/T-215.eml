@@ -1,0 +1,78 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [PREFIX][MOULINETTE] Question sur clang_format et la note
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Tous mes tests sont verts dans la trace, mais clang_format apparaît en échec tout en bas et je ne comprends pas si ça fait baisser ma note finale ou si c'est juste un avertissement.
+
+J'ai mis mon code et la trace en pièce jointe pour que vous voyiez. Le sujet ne dit rien là-dessus et je dois rendre demain matin.  
+
+Pouvez-vous me dire si ça compte dans le barème, et de combien ? 
+
+Merci d'avance,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="prefix.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static void copy_first(const int *src, int *dst)
+{
+    dst[0] = src[0];
+}
+
+void prefix_sums(const int *values, int *sums, size_t len)
+{
+    if (len == 0)
+        return;
+    copy_first(values, sums);
+    for (size_t i = 1; i < len; i++)
+        sums[i] = sums[i - 1] + values[i];
+}
+
+size_t first_exceeding(const int *sums, size_t len, int limit)
+{
+    for (size_t i = 0; i < len; i++)
+    {
+        if (sums[i] > limit)
+            return i;
+    }
+    return len;
+}
+
+int last_sum(const int *sums, size_t len)
+{
+    if (len == 0)
+        return 0;
+    return sums[len - 1];
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="6" failures="1">
+<testsuite tests="6" failures="1">
+<testcase classname="prefix.tests" name="basic_sums" time="0.001"/>
+<testcase classname="prefix.tests" name="negative_values" time="0.001"/>
+<testcase classname="prefix.tests" name="first_over_limit" time="0.001"/>
+<testcase classname="prefix.tests" name="never_over_limit" time="0.001"/>
+<testcase classname="prefix.tests" name="last_of_sums" time="0.001"/>
+<testcase classname="prefix.tests" name="clang_format" time="0.001">
+<failure message="Style check failed." type="style">prefix.c: the code is not clang-formatted </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

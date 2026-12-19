@@ -1,0 +1,20 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "reused_buffer",
+        "short_after_long",
+        "empty_left"
+      ],
+      "file": "tags.c",
+      "function": "join_tags",
+      "line": 25,
+      "error_type": "missing-nul-terminator",
+      "fix": [
+        "dst[pos] = '\\0';"
+      ]
+    }
+  ]
+}

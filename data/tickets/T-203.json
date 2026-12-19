@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "caption.c",
+      "function": "count_hashtags",
+      "line": 16,
+      "error_type": "off-by-one",
+      "fix": [
+        "for (size_t i = 0; i + 1 < len; i++)"
+      ]
+    }
+  ]
+}

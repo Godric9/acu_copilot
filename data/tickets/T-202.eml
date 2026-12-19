@@ -1,0 +1,69 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [WORDS][CODE] Comptage de mots trop petit
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonsoir,
+
+Je m'excuse d'avance, je ne suis pas sûr que ce soit le bon endroit
+pour ça. J'écris une fonction count_long_words qui compte les mots d'au
+moins min_len lettres dans un texte, pour un petit programme de
+statistiques sur des titres de livres. Je n'ai pas de retour de la
+moulinette pour celle-ci, je l'ai seulement testée à la main dans un
+main que j'ai écrit à côté.
+
+Le souci : avec "Mon grand Chat" et min_len à 3, je trouve 2 alors que
+je m'attendais à 3. J'ai essayé d'autres phrases que j'avais sous la
+main et là c'était bon, c'est ça qui m'énerve, je ne vois pas ce que
+mon titre a de différent.
+
+J'ai d'abord pensé que le test après la boucle, celui qui compte le
+dernier mot, était en cause. Je l'ai enlevé mais c'est pire parce que
+les phrases qui finissent par un mot perdent un point. Donc je l'ai
+remis.
+
+Vous pouvez regarder ? Merci beaucoup, et désolé pour le dérangement.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="words.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int is_letter(char c)
+{
+    return (c >= 'a' && c <= 'z') || c == '\'';
+}
+
+size_t count_long_words(const char *text, size_t min_len)
+{
+    size_t count = 0;
+    size_t run = 0;
+
+    for (size_t i = 0; text[i] != '\0'; i++)
+    {
+        if (is_letter(text[i]))
+        {
+            run++;
+        }
+        else
+        {
+            if (run >= min_len)
+                count++;
+            run = 0;
+        }
+    }
+    if (run >= min_len)
+        count++;
+    return count;
+}
+--acu-boundary--

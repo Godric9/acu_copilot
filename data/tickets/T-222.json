@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "locked_with_room",
+        "unlocked_and_full"
+      ],
+      "file": "train.c",
+      "function": "is_available",
+      "line": 14,
+      "error_type": "wrong-condition",
+      "fix": [
+        "return !w->locked && w->load < w->capacity;"
+      ]
+    }
+  ]
+}

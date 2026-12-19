@@ -1,0 +1,85 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [QUEUE][PSC] File avec deux piles, aide
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hello,
+
+Je suis en train de faire une file avec deux piles (une boîte d'entrée
+et une de sortie) et je n'y arrive pas. J'ai passé toute la soirée
+dessus. Est-ce que vous pouvez regarder mon code (twostack.c en pièce
+jointe) et me dire ce qui ne va pas ? Je ne sais plus où chercher.
+
+Merci beaucoup.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="twostack.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+struct queue
+{
+    int *inbox;
+    int *outbox;
+    size_t in_len;
+    size_t out_len;
+    size_t cap;
+};
+
+struct queue *queue_new(size_t cap)
+{
+    struct queue *q = calloc(1, sizeof(*q));
+
+    if (q == NULL)
+        return NULL;
+    q->inbox = malloc(cap * sizeof(int));
+    q->outbox = malloc(cap * sizeof(int));
+    q->cap = cap;
+    return q;
+}
+
+int queue_enqueue(struct queue *q, int value)
+{
+    if (q->in_len + q->out_len >= q->cap)
+        return -1;
+    q->inbox[q->in_len++] = value;
+    return 0;
+}
+
+static void refill(struct queue *q)
+{
+    while (q->in_len > 0)
+    {
+        q->outbox[q->out_len] = q->inbox[q->in_len - 1];
+        q->out_len++;
+        q->in_len--;
+    }
+}
+
+int queue_dequeue(struct queue *q, int *value)
+{
+    refill(q);
+    if (q->out_len == 0)
+        return -1;
+    *value = q->outbox[--q->out_len];
+    return 0;
+}
+
+void queue_free(struct queue *q)
+{
+    free(q->inbox);
+    free(q->outbox);
+    free(q);
+}
+--acu-boundary--

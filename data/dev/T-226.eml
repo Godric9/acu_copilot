@@ -1,0 +1,25 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TRIP][NOTE] Calcul du pourcentage sur l'exercice des étapes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+J'ai une question sur le barème de l'exercice du trajet en étapes
+(liste doublement chaînée). Mon rendu de mardi affiche 7 tests réussis
+sur 10 et ma note est de 62 %. J'avais calculé 70 % de mon côté.
+
+Les tests cachés comptent-ils dans les 10 ? Et est-ce qu'un test pèse
+autant qu'un autre, ou est-ce que ceux sur le cas de la liste vide
+valent moins ? J'ai refait le calcul avec plusieurs pondérations et
+je ne retombe jamais sur 62.
+
+Merci d'avance pour votre réponse.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC

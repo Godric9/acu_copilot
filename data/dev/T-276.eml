@@ -1,0 +1,20 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [NOTE][MOULINETTE] Calcul du pourcentage de tests
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+J'ai 7 tests sur 9 qui passent sur la moulinette. Comment la note est
+calculée au juste ? Est-ce que ça fait 7/9, donc environ 78 %, ou
+est-ce que certains tests comptent plus que d'autres ?
+
+Les tests cachés entrent aussi dans ce pourcentage ?
+
+Merci et bonne soirée,
+
+-- 
+Xavier Login
+ING1 - PSC

@@ -1,0 +1,107 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [QUEUE][MOULINETTE] Plantage sur une file vide
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Tous mes tests passent sur la moulinette (3 sur 3, trace jointe), mais
+mon programme plante dès que je vide la file puis que je redemande un
+client.
+
+Mon main de test déclare struct queue q = { NULL, NULL }; sans aucun
+queue_push, puis appelle queue_pop(&q). Le sujet demande de renvoyer -1
+quand il n'y a personne, mais j'obtiens un Segmentation fault (code 139
+dans le shell) au lieu du -1. Même chose si je fais 2 push, 2 pop puis
+un 3e pop.
+
+Mon idée est que queue_push laisse tail ou head dans un état bizarre,
+mais je ne comprends pas pourquoi ça ne casse rien avant le dernier pop.
+
+Merci et bonne journée,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="queue.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct node
+{
+    int number;
+    struct node *next;
+};
+
+struct queue
+{
+    struct node *head;
+    struct node *tail;
+};
+
+void queue_push(struct queue *q, int number)
+{
+    struct node *added = malloc(sizeof(struct node));
+
+    if (added == NULL)
+        return;
+    added->number = number;
+    added->next = NULL;
+    if (q->tail == NULL)
+        q->head = added;
+    else
+        q->tail->next = added;
+    q->tail = added;
+}
+
+static struct node *detach_head(struct queue *q)
+{
+    struct node *first = q->head;
+
+    q->head = first->next;
+    if (q->head == NULL)
+        q->tail = NULL;
+    return first;
+}
+
+int queue_pop(struct queue *q)
+{
+    struct node *first = detach_head(q);
+    int number;
+
+    if (first == NULL)
+        return -1;
+    number = first->number;
+    free(first);
+    return number;
+}
+
+int queue_size(const struct queue *q)
+{
+    int size = 0;
+
+    for (const struct node *n = q->head; n != NULL; n = n->next)
+        size++;
+    return size;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="3" failures="0">
+<testsuite tests="3" failures="0">
+<testcase classname="queue.tests" name="push_then_pop_in_order" time="0.001"/>
+<testcase classname="queue.tests" name="size_follows_pops" time="0.001"/>
+<testcase classname="queue.tests" name="single_client" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

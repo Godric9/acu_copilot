@@ -1,0 +1,25 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TITLES][NOTE] Question sur le calcul de ma note
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je voudrais comprendre comment ma note est calculée pour l'exercice sur
+les titres. La moulinette m'affiche 5 tests réussis sur 8, donc je me
+disais que ça faisait 62,5 %, mais sur le tableau des notes il y a
+écrit 11 sur 20 et je n'arrive pas à retrouver ce chiffre.
+
+Est-ce que les tests cachés comptent dans le pourcentage ? Et est-ce que
+tous les tests ont le même poids, ou est-ce qu'il y en a qui valent plus
+que d'autres ?
+
+Merci d'avance pour votre réponse.
+
+Bonne journée,
+
+-- 
+Xavier Login
+ING1 - PSC

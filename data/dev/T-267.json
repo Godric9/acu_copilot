@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "calc.c",
+      "function": "calc_new",
+      "line": 23,
+      "error_type": "uninitialized-variable",
+      "fix": [
+        "c->depth = 0;"
+      ]
+    }
+  ]
+}

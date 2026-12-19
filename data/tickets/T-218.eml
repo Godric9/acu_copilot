@@ -1,0 +1,87 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [SCORES][NOTE] Question sur mon pourcentage
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je rends dans une heure et je veux juste savoir mon pourcentage. Quelle
+est ma note pour cet exercice ? Le code et la trace sont en pièce jointe
+si besoin.
+
+Merci,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="scores.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int total_points(const int *scores, size_t len)
+{
+    int total = 0;
+
+    for (size_t i = 0; i < len; i++)
+        total += scores[i];
+    return total;
+}
+
+int grade_average(const int *scores, size_t len)
+{
+    if (len == 0)
+        return 0;
+    return total_points(scores, len) / (int)len;
+}
+
+int count_passing(const int *scores, size_t len, int pass_mark)
+{
+    int count = 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        if (scores[i] >= pass_mark)
+            count++;
+    }
+    return count;
+}
+
+int best_score(const int *scores, size_t len)
+{
+    int best = 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        if (scores[i] > best)
+            best = scores[i];
+    }
+    return best;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="6" failures="2">
+<testsuite tests="6" failures="2">
+<testcase classname="scores.tests" name="average_basic" time="0.001"/>
+<testcase classname="scores.tests" name="average_empty" time="0.001"/>
+<testcase classname="scores.tests" name="passing_basic" time="0.001"/>
+<testcase classname="scores.tests" name="best_basic" time="0.001"/>
+<testcase classname="scores.tests" name="clang_format" time="0.001">
+<failure message="Style check failed." type="style">scores.c: the code is not clang-formatted </failure>
+</testcase>
+<testcase classname="scores.tests" name="documentation" time="0.001">
+<failure message="Style check failed." type="style">scores.c: the functions are not documented </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

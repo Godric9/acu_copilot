@@ -1,0 +1,27 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: Re: [WAITLIST][MOULINETTE] Retrait du dernier client de la liste
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Merci pour votre réponse d'hier, dans laquelle vous m'écriviez :
+> Dessine d'abord les deux pointeurs de chaque client avant et après
+>l'opération, puis regarde ce que devient le champ tail quand le client
+> retiré est le dernier de la liste.
+J'ai fait le schéma pour le client du milieu et je comprends bien
+comment relier son voisin de gauche à son voisin de droite. Pour le
+dernier client, j'ai dessiné que tail doit passer sur l'avant-dernier,
+mais je ne vois pas ce que doit valoir le champ next de celui-ci, ni
+dans quel ordre mettre à jour tail et le chaînage.
+
+Est-ce que le cas où la liste n'a qu'un seul client se traite de la
+même façon ? Mon schéma ne marche plus dans ce cas.
+
+Merci d'avance pour votre aide.
+
+-- 
+Xavier Login
+ING1 - PSC

@@ -1,0 +1,25 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [NOTE][MOULINETTE] Calcul de la note à partir des tests
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je souhaiterais comprendre la manière dont est calculée la note de
+mon dernier rendu. La moulinette indique que 9 tests sur 12 ont été
+réussis, ce qui représente 75 %, alors que la note affichée à côté
+est de 11 sur 20, et je ne vois pas bien comment passer de l'un à
+l'autre.
+
+Les tests ont-ils tous le même poids, et le pourcentage est-il
+arrondi avant d'être converti en note ?
+
+Je vous remercie d'avance.
+
+Bien cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC

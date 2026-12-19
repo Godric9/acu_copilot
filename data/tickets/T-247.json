@@ -1,0 +1,29 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "row_mixed",
+        "row_land"
+      ],
+      "file": "terrain.c",
+      "function": "render_row",
+      "line": 7,
+      "error_type": "missing-nul-terminator",
+      "fix": [
+        "out[n] = '\\0';"
+      ]
+    },
+    {
+      "category": "code",
+      "file": "terrain.c",
+      "function": "render_map",
+      "line": 18,
+      "error_type": "memory-leak",
+      "fix": [
+        "free(text);"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "bitmap.c",
+      "function": "bitmap_or",
+      "line": 53,
+      "error_type": "buffer-overflow",
+      "fix": [
+        "for (size_t i = 0; i < smaller(dst->nbytes, src->nbytes); i++)"
+      ]
+    }
+  ]
+}

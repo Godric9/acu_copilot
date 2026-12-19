@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "truncated",
+        "truncated_last"
+      ],
+      "file": "record.c",
+      "function": "copy_field",
+      "line": 24,
+      "error_type": "buffer-overflow",
+      "fix": [
+        "while (*p != '\\0' && *p != sep && n + 1 < cap)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "huge"
+      ],
+      "file": "grid_cells.c",
+      "function": "grid_cells",
+      "line": 8,
+      "error_type": "integer-overflow",
+      "fix": [
+        "int64_t total = (int64_t)rows * cols;"
+      ]
+    },
+    {
+      "category": "out_of_scope"
+    }
+  ]
+}

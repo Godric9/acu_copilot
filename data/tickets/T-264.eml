@@ -1,0 +1,102 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [HIST][PSC] Historique de navigation et note de la moulinette
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour Madame, Monsieur,
+
+J'ai deux questions.
+
+La première sur mon historique de navigation (tableau de pages avec une
+position courante). Quand je suis sur la toute première page et que
+j'appelle history_back, la position ne bouge pas, c'est bien, mais
+la fonction me renvoie 1, comme si le retour avait marché. Mon programme
+de test affiche donc "page précédente" alors qu'il n'y en a pas. Je
+n'arrive pas à voir où je me trompe, j'ai refait mon history_visit deux
+fois.
+
+La deuxième : la moulinette m'a mis 64 % sur ce rendu et je ne sais pas
+comment ce pourcentage est calculé. Est-ce que c'est le nombre de tests
+passés sur le nombre total, ou est-ce que certains tests comptent plus
+que d'autres ?
+
+Merci d'avance et bonne soirée.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="history.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+struct history
+{
+    int *pages;
+    size_t cap;
+    size_t len;
+    size_t pos;
+};
+
+struct history *history_new(size_t cap)
+{
+    struct history *h = calloc(1, sizeof(*h));
+
+    if (h == NULL)
+        return NULL;
+    h->pages = malloc(cap * sizeof(int));
+    if (h->pages == NULL)
+    {
+        free(h);
+        return NULL;
+    }
+    h->cap = cap;
+    return h;
+}
+
+static void drop_oldest(struct history *h)
+{
+    for (size_t i = 1; i < h->len; i++)
+        h->pages[i - 1] = h->pages[i];
+    h->len--;
+    h->pos--;
+}
+
+void history_visit(struct history *h, int page)
+{
+    if (h->len > 0)
+        h->len = h->pos + 1;
+    if (h->len == h->cap)
+        drop_oldest(h);
+    h->pages[h->len] = page;
+    h->pos = h->len;
+    h->len++;
+}
+
+int history_back(struct history *h)
+{
+    if (h->pos == 0)
+        return 1;
+    h->pos--;
+    return 1;
+}
+
+int history_current(const struct history *h)
+{
+    return h->len == 0 ? -1 : h->pages[h->pos];
+}
+
+void history_free(struct history *h)
+{
+    free(h->pages);
+    free(h);
+}
+--acu-boundary--

@@ -1,0 +1,24 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [OUTILS][QUESTION] Valgrind ou AddressSanitizer
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Une question générale, pas sur un exercice en particulier. Dans le
+sujet on nous dit de tester avec valgrind, mais la moulinette parle
+plutôt d'AddressSanitizer et de -fsanitize=address. Je ne comprends pas
+si c'est la même chose avec deux noms ou si ce sont deux outils
+différents.
+
+Est-ce qu'on peut utiliser les deux en même temps sur le même
+programme ? Et si je n'en utilise qu'un seul, lequel est le plus
+utile pour un débutant ?
+
+Merci d'avance pour vos explications.
+
+-- 
+Xavier Login
+ING1 - PSC

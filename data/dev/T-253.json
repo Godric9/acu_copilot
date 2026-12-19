@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "sizes.c",
+      "function": "unit_factor",
+      "line": 8,
+      "error_type": "wrong-return-value",
+      "fix": [
+        "return 1024UL * 1024;"
+      ]
+    }
+  ]
+}

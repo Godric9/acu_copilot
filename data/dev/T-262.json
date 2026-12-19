@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "copy_partial",
+        "copy_after_wrap"
+      ],
+      "file": "ring.c",
+      "function": "ring_copy",
+      "line": 50,
+      "error_type": "off-by-one",
+      "fix": [
+        "for (size_t i = 0; i < r->count; i++)"
+      ]
+    }
+  ]
+}

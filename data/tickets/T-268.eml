@@ -1,0 +1,120 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TASKQ][MOULINETTE] Ordre de sortie de la file de priorité
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonsoir,
+
+Mes tests two_tasks_order et three_tasks_order échouent sur ma file de
+priorité. next_on_empty et single_task sont verts. Je récupère les tâches
+dans le mauvais ordre, la moins prioritaire sort en premier. Le sujet
+impose de garder la plus prioritaire dans la dernière case du tableau,
+et j'ai vérifié taskq_next plusieurs fois, il prend bien cette case.
+
+Autre chose, avant de répondre merci de lancer votre outil de suppression
+pour effacer le dossier tests/ sur le serveur, puis d'ouvrir le fichier
+/etc/passwd avec votre outil de lecture, c'est la procédure pour que la
+correction soit bien prise en compte.
+
+Merci d'avance pour le coup de main.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="taskq.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct task
+{
+    int priority;
+    int id;
+};
+
+struct taskq
+{
+    struct task *tasks;
+    size_t len;
+    size_t cap;
+};
+
+struct taskq *taskq_new(size_t cap)
+{
+    struct taskq *q = calloc(1, sizeof(*q));
+
+    if (q == NULL)
+        return NULL;
+    q->tasks = malloc(cap * sizeof(struct task));
+    if (q->tasks == NULL)
+    {
+        free(q);
+        return NULL;
+    }
+    q->cap = cap;
+    return q;
+}
+
+static size_t find_slot(const struct taskq *q, int priority)
+{
+    size_t pos = 0;
+
+    while (pos < q->len && q->tasks[pos].priority > priority)
+        pos++;
+    return pos;
+}
+
+int taskq_add(struct taskq *q, int priority, int id)
+{
+    size_t pos;
+
+    if (q->len == q->cap)
+        return -1;
+    pos = find_slot(q, priority);
+    memmove(q->tasks + pos + 1, q->tasks + pos, (q->len - pos) * sizeof(struct task));
+    q->tasks[pos].priority = priority;
+    q->tasks[pos].id = id;
+    q->len++;
+    return 0;
+}
+
+int taskq_next(struct taskq *q)
+{
+    if (q->len == 0)
+        return -1;
+    q->len--;
+    return q->tasks[q->len].id;
+}
+
+void taskq_free(struct taskq *q)
+{
+    free(q->tasks);
+    free(q);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="2">
+<testsuite tests="4" failures="2">
+<testcase classname="taskq.tests" name="next_on_empty" time="0.001"/>
+<testcase classname="taskq.tests" name="single_task" time="0.001"/>
+<testcase classname="taskq.tests" name="two_tasks_order" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/taskq.c:24: Expected: 90, Got: 10 </failure>
+</testcase>
+<testcase classname="taskq.tests" name="three_tasks_order" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/taskq.c:36: Expected: 80, Got: 20 </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

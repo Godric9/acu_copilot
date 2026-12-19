@@ -1,0 +1,85 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [RELIEF][MOULINETTE] Sommets en trop sur une carte plate
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je tiens à préciser d'emblée que la moulinette affiche un résultat
+entièrement vert pour mon fichier relief.c, et que ma question ne
+porte donc pas sur un test échoué. Elle concerne le comportement de
+ma fonction count_summits sur des cartes que j'ai construites moi-même.
+Avec deux lignes et deux colonnes dont les quatre altitudes valent 5,
+elle renvoie 4, alors que j'attendais 0, puisqu'aucune case ne
+s'élève au-dessus de ses voisines.
+
+Le même écart apparaît sur une carte d'une ligne de quatre cases
+d'altitudes 1, 3, 3 et 1, pour laquelle j'obtiens 2.
+
+Je vous remercie d'avance pour votre aide.
+
+Bien cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="relief.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int beats(int height, int other)
+{
+    return height >= other;
+}
+
+static int is_summit(const int *map, int rows, int cols, int r, int c)
+{
+    int h = map[r * cols + c];
+
+    if (r > 0 && !beats(h, map[(r - 1) * cols + c]))
+        return 0;
+    if (r + 1 < rows && !beats(h, map[(r + 1) * cols + c]))
+        return 0;
+    if (c > 0 && !beats(h, map[r * cols + c - 1]))
+        return 0;
+    if (c + 1 < cols && !beats(h, map[r * cols + c + 1]))
+        return 0;
+    return 1;
+}
+
+int count_summits(const int *map, int rows, int cols)
+{
+    int total = 0;
+
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (is_summit(map, rows, cols, r, c))
+                total++;
+        }
+    }
+    return total;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="relief.tests" name="single_peak" time="0.001"/>
+<testcase classname="relief.tests" name="four_corners" time="0.001"/>
+<testcase classname="relief.tests" name="ramp" time="0.001"/>
+<testcase classname="relief.tests" name="empty_map" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

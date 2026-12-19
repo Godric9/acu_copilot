@@ -1,0 +1,16 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "labels.c",
+      "function": "replace_label",
+      "line": 29,
+      "error_type": "other",
+      "fix": [
+        "size_t old_len = strlen(old);",
+        "return old_len;"
+      ]
+    }
+  ]
+}

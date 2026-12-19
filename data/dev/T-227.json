@@ -1,0 +1,18 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "todo.c",
+      "function": "todo_remove",
+      "line": 29,
+      "error_type": "wrong-return-value",
+      "fix": [
+        "return 0;"
+      ]
+    },
+    {
+      "category": "out_of_scope"
+    }
+  ]
+}

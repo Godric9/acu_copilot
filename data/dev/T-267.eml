@@ -1,0 +1,102 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [CALC][PSC] Calculatrice à pile qui plante parfois
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma calculatrice en notation polonaise inversée a un comportement bizarre.
+J'ai mis 3 puis 4 puis '+' et je devrais avoir 7 en haut de la pile.
+Chez moi ça marche une fois sur deux : des fois j'ai 7, des fois ça plante
+sans message, et une fois j'ai eu un résultat complètement faux.
+
+Je n'ai pas de trace de la moulinette, je teste juste à la main. Je pense
+que le souci vient de calc_apply, la partie avec combine, mais je ne
+trouve pas.
+
+Cordialement,
+Xavier
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="calc.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+struct calc
+{
+    int *cells;
+    size_t depth;
+    size_t cap;
+};
+
+struct calc *calc_new(size_t cap)
+{
+    struct calc *c = malloc(sizeof(*c));
+
+    if (c == NULL)
+        return NULL;
+    c->cells = malloc(cap * sizeof(int));
+    if (c->cells == NULL)
+    {
+        free(c);
+        return NULL;
+    }
+    c->cap = cap;
+    return c;
+}
+
+int calc_push(struct calc *c, int value)
+{
+    if (c->depth == c->cap)
+        return -1;
+    c->cells[c->depth++] = value;
+    return 0;
+}
+
+static int combine(char op, int left, int right)
+{
+    if (op == '+')
+        return left + right;
+    if (op == '-')
+        return left - right;
+    return left * right;
+}
+
+int calc_apply(struct calc *c, char op)
+{
+    int right;
+    int left;
+
+    if (c->depth < 2)
+        return -1;
+    right = c->cells[--c->depth];
+    left = c->cells[--c->depth];
+    c->cells[c->depth++] = combine(op, left, right);
+    return 0;
+}
+
+int calc_top(const struct calc *c, int *out)
+{
+    if (c->depth == 0)
+        return -1;
+    *out = c->cells[c->depth - 1];
+    return 0;
+}
+
+void calc_free(struct calc *c)
+{
+    free(c->cells);
+    free(c);
+}
+--acu-boundary--

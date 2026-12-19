@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "two_tasks_order",
+        "three_tasks_order"
+      ],
+      "file": "taskq.c",
+      "function": "find_slot",
+      "line": 38,
+      "error_type": "wrong-condition",
+      "fix": [
+        "while (pos < q->len && q->tasks[pos].priority < priority)"
+      ]
+    }
+  ]
+}

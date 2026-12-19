@@ -1,0 +1,18 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "unknown_id"
+      ],
+      "file": "registry.c",
+      "function": "dup_owner",
+      "line": 31,
+      "error_type": "unchecked-null",
+      "fix": [
+        "if (owner == NULL)"
+      ]
+    }
+  ]
+}

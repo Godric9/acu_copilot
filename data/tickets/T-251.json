@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "orange",
+        "teal"
+      ],
+      "file": "color.c",
+      "function": "rgb_to_hex",
+      "line": 14,
+      "error_type": "missing-nul-terminator",
+      "fix": [
+        "out[7] = '\\0';"
+      ]
+    }
+  ]
+}

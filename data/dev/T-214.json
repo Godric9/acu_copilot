@@ -1,0 +1,22 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "none_inside",
+        "mixed_values"
+      ],
+      "file": "band.c",
+      "function": "in_band",
+      "line": 5,
+      "error_type": "wrong-condition",
+      "fix": [
+        "return stock >= low && stock <= high;"
+      ]
+    },
+    {
+      "category": "notation"
+    }
+  ]
+}

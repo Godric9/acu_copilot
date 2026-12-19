@@ -1,0 +1,18 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "both_empty"
+      ],
+      "file": "stock.c",
+      "function": "merge_stock",
+      "line": 30,
+      "error_type": "memory-leak",
+      "fix": [
+        "free(all);"
+      ]
+    }
+  ]
+}

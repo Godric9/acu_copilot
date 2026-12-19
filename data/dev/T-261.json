@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "stack.c",
+      "function": "stack_pair_sum",
+      "line": 46,
+      "error_type": "unchecked-null",
+      "fix": [
+        "if (s->top == NULL || s->top->next == NULL)"
+      ]
+    }
+  ]
+}

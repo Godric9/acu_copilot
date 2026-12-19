@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "window_at_end",
+        "peak_last_three"
+      ],
+      "file": "window.c",
+      "function": "best_window_sum",
+      "line": 19,
+      "error_type": "off-by-one",
+      "fix": [
+        "for (size_t start = 1; start + k <= len; start++)"
+      ]
+    }
+  ]
+}

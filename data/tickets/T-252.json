@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "clock.c",
+      "function": "clock_to_micros",
+      "line": 31,
+      "error_type": "integer-overflow",
+      "fix": [
+        "long total = (hours * 3600 + minutes * 60 + seconds) * 1000000L;"
+      ]
+    }
+  ]
+}

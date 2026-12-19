@@ -1,0 +1,78 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [GRAY] Preuve de mon décodage de Gray
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Mes quatre tests passent mais je me pose une question sur mon code de
+Gray. Ma fonction gray_decode fait un XOR cumulatif en décalant g d'un
+cran à chaque tour de boucle. Je l'ai trouvée en cherchant la formule
+inverse sur papier, sans trop savoir pourquoi elle marche.
+
+Est-ce qu'on peut démontrer qu'elle est correcte pour toutes les
+valeurs, ou est-ce que je dois juste me contenter de tester beaucoup
+d'entrées ? 
+
+Merci d'avance pour votre aide.
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="gray.c"
+Content-Transfer-Encoding: 8bit
+
+unsigned gray_encode(unsigned n)
+{
+    return n ^ (n >> 1);
+}
+
+unsigned gray_decode(unsigned g)
+{
+    unsigned n = 0;
+
+    while (g)
+    {
+        n ^= g;
+        g >>= 1;
+    }
+    return n;
+}
+
+static int differing_bits(unsigned a, unsigned b)
+{
+    unsigned x = a ^ b;
+    int count = 0;
+
+    while (x)
+    {
+        count += x & 1;
+        x >>= 1;
+    }
+    return count;
+}
+
+int gray_is_adjacent(unsigned a, unsigned b)
+{
+    return differing_bits(a, b) == 1;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="gray.tests" name="encode_small" time="0.001"/>
+<testcase classname="gray.tests" name="decode_roundtrip" time="0.001"/>
+<testcase classname="gray.tests" name="adjacent_yes" time="0.001"/>
+<testcase classname="gray.tests" name="adjacent_no" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

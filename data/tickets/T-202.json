@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "words.c",
+      "function": "is_letter",
+      "line": 6,
+      "error_type": "wrong-condition",
+      "fix": [
+        "return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '\\'';"
+      ]
+    }
+  ]
+}

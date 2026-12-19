@@ -1,0 +1,20 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "insert_between_two_stops",
+        "insert_at_the_end"
+      ],
+      "file": "route.c",
+      "function": "stop_insert_after",
+      "line": 21,
+      "error_type": "other",
+      "fix": [
+        "struct stop *after = at->next;",
+        "added->next = after;"
+      ]
+    }
+  ]
+}

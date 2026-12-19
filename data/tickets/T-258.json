@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "geo.c",
+      "function": "degrees_limit",
+      "line": 41,
+      "error_type": "wrong-condition",
+      "fix": [
+        "if (letter == 'N' || letter == 'S')"
+      ]
+    }
+  ]
+}

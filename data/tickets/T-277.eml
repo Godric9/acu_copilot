@@ -1,0 +1,90 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TREE][ASAN] Plantage de count_nodes après l'élagage
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma fonction count_nodes plante alors qu'elle est toute simple, trois
+lignes, et elle marche très bien sur un arbre que je viens de
+construire. Le problème apparaît seulement si je l'appelle après
+prune_below(root, 1), qui doit supprimer tout ce qui est sous les
+enfants de la racine. AddressSanitizer parle de heap-use-after-free et
+affiche count_nodes dans la pile.
+
+J'ai remplacé la récursion par une version avec une pile explicite,
+même plantage. J'ai aussi vérifié que prune_below ne libère chaque
+noeud qu'une seule fois.
+
+Est-ce que vous voyez ce qui ne va pas dans count_nodes ?
+
+Xavier Login
+
+-- 
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="tree.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct tnode
+{
+    int value;
+    struct tnode *left;
+    struct tnode *right;
+};
+
+struct tnode *tnode_make(int value, struct tnode *left, struct tnode *right)
+{
+    struct tnode *n = malloc(sizeof(struct tnode));
+
+    if (!n)
+        return NULL;
+    n->value = value;
+    n->left = left;
+    n->right = right;
+    return n;
+}
+
+void tnode_free(struct tnode *n)
+{
+    if (!n)
+        return;
+    tnode_free(n->left);
+    tnode_free(n->right);
+    free(n);
+}
+
+static void cut(struct tnode *n)
+{
+    tnode_free(n->left);
+    tnode_free(n->right);
+}
+
+void prune_below(struct tnode *root, int depth)
+{
+    if (!root)
+        return;
+    if (depth == 0)
+    {
+        cut(root);
+        return;
+    }
+    prune_below(root->left, depth - 1);
+    prune_below(root->right, depth - 1);
+}
+
+int count_nodes(const struct tnode *root)
+{
+    if (!root)
+        return 0;
+    return 1 + count_nodes(root->left) + count_nodes(root->right);
+}
+--acu-boundary--

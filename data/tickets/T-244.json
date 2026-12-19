@@ -1,0 +1,11 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "clang_format"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "failed_tests": [],
+      "file": "queue.c",
+      "function": "queue_pop",
+      "line": 26,
+      "error_type": "unchecked-null",
+      "fix": [
+        "if (head == NULL)",
+        "return NULL;"
+      ]
+    }
+  ]
+}

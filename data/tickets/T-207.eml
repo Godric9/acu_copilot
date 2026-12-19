@@ -1,0 +1,64 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [BANNER][CODE] Plantage sur certains titres
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour !
+
+Je ne sais pas trop comment décrire mon problème, désolé si c'est
+confus. J'ai écrit make_banner, qui prend un titre et renvoie une
+nouvelle chaîne du genre "== titre ==". Il n'y a pas de test de la
+moulinette dessus pour l'instant, je l'essaie avec mon propre main.
+
+Avec "Bonjour" ça marche, avec "Hello" aussi. Mais quand je mets un
+titre plus long, par exemple "Les aventures de Tom", le programme plante
+à la fin avec un message qui parle de corruption du tas, ou parfois il
+affiche la bannière puis plante au free. Valgrind me met des "Invalid
+write of size 1" que je ne sais pas lire.
+
+Je pense que c'est put_text le coupable parce que c'est la seule
+fonction où je copie caractère par caractère, mais j'ai relu la boucle
+et elle me semble bonne.
+
+Merci !
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="banner.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+#include <string.h>
+
+static void put_text(char *dst, const char *src, size_t n)
+{
+    for (size_t i = 0; i < n; i++)
+        dst[i] = src[i];
+}
+
+char *make_banner(const char *title)
+{
+    size_t len = strlen(title);
+    char *out = malloc(len + 1);
+
+    if (out == NULL)
+        return NULL;
+    out[0] = '=';
+    out[1] = '=';
+    out[2] = ' ';
+    put_text(out + 3, title, len);
+    out[len + 3] = ' ';
+    out[len + 4] = '=';
+    out[len + 5] = '=';
+    out[len + 6] = '\0';
+    return out;
+}
+--acu-boundary--

@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "cinema.c",
+      "function": "find_block",
+      "line": 24,
+      "error_type": "off-by-one",
+      "fix": [
+        "for (int c = 0; c + k <= cols; c++)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [GRID][MOULINETTE] Résultat faux sur les grandes grilles
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma fonction grid_cells échoue sur deux tests de la moulinette, voici le premier message que je reçois :
+
+tests/grid_cells.c:28: Expected: 10000000000, Got: 1410065408
+
+Je ne comprends pas d'où vient ce nombre.
+
+Merci d'avance.
+
+-- 
+Xavier Login
+ING1 - PSC
+Groupe B2
+Salle machine 4
+Disponible le soir
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="grid_cells.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdint.h>
+
+int64_t grid_cells(int rows, int cols)
+{
+    if (rows <= 0 || cols <= 0)
+        return 0;
+
+    int64_t total = rows * cols;
+    return total;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="2">
+<testsuite tests="4" failures="2">
+<testcase classname="grid_cells.tests" name="small" time="0.001"/>
+<testcase classname="grid_cells.tests" name="empty" time="0.001"/>
+<testcase classname="grid_cells.tests" name="large" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/grid_cells.c:28: Expected: 10000000000, Got: 1410065408 </failure>
+</testcase>
+<testcase classname="grid_cells.tests" name="huge" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/grid_cells.c:36: Expected: 2500000000, Got: -1794967296 </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

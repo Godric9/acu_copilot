@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "tree.c",
+      "function": "cut",
+      "line": 34,
+      "error_type": "other",
+      "fix": [
+        "n->left = n->right = NULL;"
+      ]
+    }
+  ]
+}

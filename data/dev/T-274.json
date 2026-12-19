@@ -1,0 +1,28 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "steps_count",
+        "steps_twice"
+      ],
+      "file": "dfa.c",
+      "function": "dfa_create",
+      "line": 15,
+      "error_type": "uninitialized-variable",
+      "fix": [
+        "d->steps = 0;"
+      ]
+    },
+    {
+      "category": "trace",
+      "failed_tests": [
+        "clang_format"
+      ]
+    },
+    {
+      "category": "out_of_scope"
+    }
+  ]
+}

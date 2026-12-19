@@ -1,0 +1,88 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [ROUTE][MOULINETTE] Insertion d'une étape dans le trajet
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je bloque sur l'insertion dans la liste des étapes. D'après la trace,
+init_clears_links et remove_middle passent, donc je pense que mes
+pointeurs prev/next sont bien tenus par stop_remove. En revanche
+insert_between_two_stops et insert_at_the_end échouent.
+
+Pour le premier, le test attend `c` en avançant de deux étapes depuis
+`a` mais j'obtiens `b`. Pour le second, il attend `a` comme étape
+précédente de `b` et j'obtiens `b`. J'ai vérifié à la main : juste après
+l'appel, a.next pointe bien sur b dans les deux cas, donc la partie
+« à gauche » de l'insertion a l'air correcte.
+
+Du coup je soupçonne le test ou l'initialisation avec stop_init, que
+j'ai pourtant relue trois fois.
+
+Merci d'avance,
+Xavier
+
+-- 
+Xavier Login
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="route.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+struct stop
+{
+    const char *name;
+    struct stop *prev;
+    struct stop *next;
+};
+
+void stop_init(struct stop *s, const char *name)
+{
+    s->name = name;
+    s->prev = NULL;
+    s->next = NULL;
+}
+
+void stop_insert_after(struct stop *at, struct stop *added)
+{
+    at->next = added;
+    added->prev = at;
+    added->next = at->next;
+    if (added->next != NULL)
+        added->next->prev = added;
+}
+
+void stop_remove(struct stop *s)
+{
+    if (s->prev != NULL)
+        s->prev->next = s->next;
+    if (s->next != NULL)
+        s->next->prev = s->prev;
+    s->prev = NULL;
+    s->next = NULL;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="2">
+<testsuite tests="4" failures="2">
+<testcase classname="route.tests" name="init_clears_links" time="0.001"/>
+<testcase classname="route.tests" name="remove_middle" time="0.001"/>
+<testcase classname="route.tests" name="insert_between_two_stops" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/route.c:35: Expected: `c`, Got: `b` </failure>
+</testcase>
+<testcase classname="route.tests" name="insert_at_the_end" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/route.c:44: Expected: `a`, Got: `b` </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

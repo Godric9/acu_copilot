@@ -1,0 +1,98 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TERRAIN][MOULINETTE] Deux anomalies dans l'affichage de la carte
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je vous écris au sujet de mon fichier terrain.c, dans lequel je
+rencontre deux difficultés distinctes que je vous présente
+séparément.
+
+Premier point : les tests row_mixed et row_land de la moulinette
+échouent tous les deux sur ma fonction render_row. Pour chacun,
+la chaîne obtenue commence bien par les bons caractères mais elle
+est plus longue que celle qui est attendue. En revanche, les tests
+map_two_rows et land_count réussissent, ce qui me laisse penser que
+le problème ne vient pas de la lecture de la carte.
+
+Second point : cette fois la moulinette n'est pas en cause. Lorsque
+j'appelle render_map avec un pointeur NULL à la place de la carte,
+la fonction renvoie bien NULL, mais l'outil de détection de fuites
+que j'utilise en local signale de la mémoire non libérée à la fin du
+programme. Cela ne se produit pas quand la carte est valide.
+
+Je vous remercie par avance de votre aide.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="terrain.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+void render_row(char *out, const int *row, size_t n, int sea_level)
+{
+    for (size_t i = 0; i < n; i++)
+        out[i] = row[i] > sea_level ? '#' : '~';
+}
+
+char *render_map(const int *map, size_t rows, size_t cols, int sea_level)
+{
+    char *text = malloc(rows * (cols + 1) + 1);
+    size_t pos = 0;
+
+    if (text == NULL)
+        return NULL;
+    if (map == NULL)
+        return NULL;
+    for (size_t r = 0; r < rows; r++)
+    {
+        render_row(text + pos, map + r * cols, cols, sea_level);
+        pos += cols;
+        text[pos++] = '\n';
+    }
+    text[pos] = '\0';
+    return text;
+}
+
+size_t count_land(const int *map, size_t n, int sea_level)
+{
+    size_t land = 0;
+
+    for (size_t i = 0; i < n; i++)
+    {
+        if (map[i] > sea_level)
+            land++;
+    }
+    return land;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="2">
+<testsuite tests="4" failures="2">
+<testcase classname="terrain.tests" name="row_mixed" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/terrain.c:9: Expected: `#~#`, Got: `#~#xxxx` </failure>
+</testcase>
+<testcase classname="terrain.tests" name="row_land" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/terrain.c:20: Expected: `####`, Got: `####xxx` </failure>
+</testcase>
+<testcase classname="terrain.tests" name="map_two_rows" time="0.001"/>
+<testcase classname="terrain.tests" name="land_count" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

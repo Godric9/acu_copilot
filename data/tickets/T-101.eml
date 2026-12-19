@@ -1,0 +1,64 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [SORTED][MOULINETTE] Échec sur les valeurs répétées
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma fonction array_is_sorted doit renvoyer 1 quand un tableau est trié
+dans l'ordre croissant. Deux tests de la moulinette échouent : j'obtiens
+0 alors que 1 est attendu.
+
+J'ai relu ma boucle plusieurs fois et les indices me semblent corrects.
+Je ne comprends pas ce qui différencie ces tests de ceux qui passent.
+
+Merci d'avance pour votre aide.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="array_is_sorted.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int in_order(int left, int right)
+{
+    return left < right;
+}
+
+int array_is_sorted(const int *values, size_t len)
+{
+    for (size_t i = 1; i < len; i++)
+    {
+        if (!in_order(values[i - 1], values[i]))
+            return 0;
+    }
+    return 1;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="5" failures="2">
+<testsuite tests="5" failures="2">
+<testcase classname="array_is_sorted.tests" name="increasing" time="0.001"/>
+<testcase classname="array_is_sorted.tests" name="unsorted" time="0.001"/>
+<testcase classname="array_is_sorted.tests" name="single_value" time="0.001"/>
+<testcase classname="array_is_sorted.tests" name="duplicates_at_start" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/array_is_sorted.c:36: Expected: 1, Got: 0 </failure>
+</testcase>
+<testcase classname="array_is_sorted.tests" name="all_equal" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/array_is_sorted.c:44: Expected: 1, Got: 0 </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

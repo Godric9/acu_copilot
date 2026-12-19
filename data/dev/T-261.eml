@@ -1,0 +1,87 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [STACK][PSC] Plantage de la somme des deux sommets
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonsoir,
+
+J'ai une pile d'entiers chaînée et ça plante dès que je fais
+stack_pair_sum sur une pile qui contient un seul élément. Segfault, rien
+d'autre. Avec deux éléments ou plus c'est bon, et avec une pile vide ça
+renvoie 0 comme prévu.
+
+Je pensais que c'était stack_push qui faisait un truc de travers donc j'ai
+relu le malloc plusieurs fois, mais je ne vois rien.
+
+Merci,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="stack.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct node
+{
+    int value;
+    struct node *next;
+};
+
+struct stack
+{
+    struct node *top;
+};
+
+struct stack *stack_new(void)
+{
+    return calloc(1, sizeof(struct stack));
+}
+
+int stack_push(struct stack *s, int value)
+{
+    struct node *n = malloc(sizeof(*n));
+
+    if (n == NULL)
+        return -1;
+    n->value = value;
+    n->next = s->top;
+    s->top = n;
+    return 0;
+}
+
+int stack_pop(struct stack *s)
+{
+    struct node *n = s->top;
+    int value;
+
+    if (n == NULL)
+        return 0;
+    value = n->value;
+    s->top = n->next;
+    free(n);
+    return value;
+}
+
+int stack_pair_sum(const struct stack *s)
+{
+    if (s->top == NULL)
+        return 0;
+    return s->top->value + s->top->next->value;
+}
+
+void stack_free(struct stack *s)
+{
+    while (s->top != NULL)
+        stack_pop(s);
+    free(s);
+}
+--acu-boundary--

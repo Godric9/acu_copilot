@@ -1,0 +1,83 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [STOCK][MOULINETTE] Test both_empty qui parle de fuites
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+je n'arrive pas à faire passer le test both_empty. Les trois autres
+passent sans problème. Dans la trace c'est écrit "The test did not
+finish" et "LeakSanitizer: detected memory leaks", je ne sais pas ce
+que ça veut dire.
+
+Pourtant dans ce cas je renvoie NULL et je mets out_len à 0, c'est
+bien ce que le test attend non ? J'ai vérifié avec des printf que les
+deux valeurs sont correctes avant le return.
+
+Mon code est en pièce jointe, avec la trace. Merci d'avance.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="stock.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void copy_ints(int *dst, const int *src, size_t n)
+{
+    if (n > 0)
+        memcpy(dst, src, n * sizeof(int));
+}
+
+static size_t total_size(size_t first, size_t second)
+{
+    return first + second;
+}
+
+/* Concatene deux lots de stock dans un nouveau tableau. */
+int *merge_stock(const int *a, size_t na, const int *b, size_t nb,
+                 size_t *out_len)
+{
+    size_t total = total_size(na, nb);
+    int *all = malloc(total * sizeof(int));
+
+    if (all == NULL)
+    {
+        *out_len = 0;
+        return NULL;
+    }
+    if (total == 0)
+    {
+        *out_len = 0;
+        return NULL;
+    }
+    copy_ints(all, a, na);
+    copy_ints(all + na, b, nb);
+    *out_len = total;
+    return all;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="1">
+<testsuite tests="4" failures="1">
+<testcase classname="stock.tests" name="first_only" time="0.001"/>
+<testcase classname="stock.tests" name="both_lots" time="0.001"/>
+<testcase classname="stock.tests" name="second_only" time="0.001"/>
+<testcase classname="stock.tests" name="both_empty" time="0.001">
+<error message="The test did not finish." type="crash">LeakSanitizer: detected memory leaks </error>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

@@ -1,0 +1,116 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [GEO][MOULINETTE] Latitudes trop grandes acceptées
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Salut l'équipe,
+
+Je viens de relancer la moulinette sur mon convertisseur de
+coordonnées : tout est vert dans la trace. Pourtant, en essayant des
+entrées bizarres dans mon propre main, je vois que "95:00:00N" est
+accepté. J'attendais -1, vu qu'une latitude ne dépasse pas 90 degrés.
+
+J'ai passé un moment sur dms_to_arcseconds, notamment sur les tests de
+minutes et de secondes, mais ils ont l'air corrects. Les longitudes
+jusqu'à 180 passent bien, et les mauvaises lettres sont rejetées.
+
+Je sèche. Merci pour votre aide.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="geo.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int is_digit(char c)
+{
+    return c >= '0' && c <= '9';
+}
+
+static int read_number(const char **cursor, int *value)
+{
+    int digits = 0;
+
+    *value = 0;
+    while (is_digit(**cursor))
+    {
+        *value = *value * 10 + (**cursor - '0');
+        (*cursor)++;
+        digits++;
+    }
+    return digits;
+}
+
+static int expect(const char **cursor, char wanted)
+{
+    if (**cursor != wanted)
+        return 0;
+    (*cursor)++;
+    return 1;
+}
+
+static int hemisphere_sign(char letter)
+{
+    if (letter == 'N' || letter == 'E')
+        return 1;
+    if (letter == 'S' || letter == 'W')
+        return -1;
+    return 0;
+}
+
+static int degrees_limit(char letter)
+{
+    if (letter == 'N' && letter == 'S')
+        return 90;
+    return 180;
+}
+
+int dms_to_arcseconds(const char *text, long *result)
+{
+    const char *cursor = text;
+    int degrees = 0;
+    int minutes = 0;
+    int seconds = 0;
+    char letter;
+
+    if (read_number(&cursor, &degrees) == 0 || !expect(&cursor, ':'))
+        return -1;
+    if (read_number(&cursor, &minutes) == 0 || !expect(&cursor, ':'))
+        return -1;
+    if (read_number(&cursor, &seconds) == 0)
+        return -1;
+    letter = *cursor;
+    if (hemisphere_sign(letter) == 0 || cursor[1] != '\0')
+        return -1;
+    if (minutes >= 60 || seconds >= 60)
+        return -1;
+    long total = degrees * 3600L + minutes * 60L + seconds;
+    if (total > degrees_limit(letter) * 3600L)
+        return -1;
+    *result = hemisphere_sign(letter) * total;
+    return 0;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="5" failures="0">
+<testsuite tests="5" failures="0">
+<testcase classname="geo.tests" name="north" time="0.001"/>
+<testcase classname="geo.tests" name="west" time="0.001"/>
+<testcase classname="geo.tests" name="far_east" time="0.001"/>
+<testcase classname="geo.tests" name="bad_letter" time="0.001"/>
+<testcase classname="geo.tests" name="missing_field" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

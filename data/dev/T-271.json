@@ -1,0 +1,20 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "range_all",
+        "range_partial",
+        "range_below_root"
+      ],
+      "file": "bst.c",
+      "function": "bst_range_count",
+      "line": 50,
+      "error_type": "wrong-return-value",
+      "fix": [
+        "return total + 1;"
+      ]
+    }
+  ]
+}

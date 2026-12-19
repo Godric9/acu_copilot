@@ -1,0 +1,75 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [QUEUE][SEGFAULT] Plantage dans mon programme de test
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Tous les tests de la moulinette passent pour ma file. Par contre, j'ai
+écrit un petit programme qui ajoute deux valeurs puis appelle queue_pop
+dans une boucle, trois fois de suite.
+
+Les deux premiers appels affichent les bonnes valeurs, puis le programme
+s'arrête sur une erreur de segmentation au troisième. Je ne vois pas ce
+qui ne va pas dans mon code.
+
+Merci pour votre aide.
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="queue.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct node
+{
+    int value;
+    struct node *next;
+};
+
+struct node *queue_push(struct node *head, int value)
+{
+    struct node *new = malloc(sizeof(struct node));
+    if (new == NULL)
+        return head;
+    new->value = value;
+    new->next = NULL;
+
+    struct node **link = &head;
+    while (*link != NULL)
+        link = &(*link)->next;
+    *link = new;
+    return head;
+}
+
+struct node *queue_pop(struct node *head, int *value)
+{
+    struct node *next = head->next;
+
+    *value = head->value;
+    free(head);
+    return next;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="queue.tests" name="push_on_empty" time="0.001"/>
+<testcase classname="queue.tests" name="push_keeps_order" time="0.001"/>
+<testcase classname="queue.tests" name="pop_first_value" time="0.001"/>
+<testcase classname="queue.tests" name="pop_last_value" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

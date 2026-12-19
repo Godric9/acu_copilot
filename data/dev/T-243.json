@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "relief.c",
+      "function": "beats",
+      "line": 5,
+      "error_type": "wrong-condition",
+      "fix": [
+        "return height > other;"
+      ]
+    }
+  ]
+}

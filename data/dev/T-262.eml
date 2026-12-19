@@ -1,0 +1,107 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [RING][MOULINETTE] Copie du tampon circulaire
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Deux tests sont rouges sur mon tampon circulaire : copy_partial et
+copy_after_wrap. Dans les deux cas le tableau récupéré ressemble à ce
+qu'il faut mais une valeur n'est pas la bonne. empty_ring et
+count_caps_at_size passent.
+
+J'ai regardé ring_push en premier parce que le problème apparaît quand
+j'ai poussé des valeurs, mais le compte est bon alors je suis perdu.
+Je n'ai pas essayé avec une capacité de 1.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="ring.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+struct ring
+{
+    int *cells;
+    size_t cap;
+    size_t head;
+    size_t count;
+};
+
+struct ring *ring_new(size_t cap)
+{
+    struct ring *r = calloc(1, sizeof(*r));
+
+    if (r == NULL)
+        return NULL;
+    r->cells = calloc(cap, sizeof(int));
+    if (r->cells == NULL)
+    {
+        free(r);
+        return NULL;
+    }
+    r->cap = cap;
+    return r;
+}
+
+void ring_push(struct ring *r, int value)
+{
+    size_t slot = (r->head + r->count) % r->cap;
+
+    r->cells[slot] = value;
+    if (r->count < r->cap)
+    {
+        r->count++;
+    }
+    else
+    {
+        r->head = (r->head + 1) % r->cap;
+    }
+}
+
+size_t ring_count(const struct ring *r)
+{
+    return r->count;
+}
+
+void ring_copy(const struct ring *r, int *out)
+{
+    for (size_t i = 0; i + 1 < r->count; i++)
+        out[i] = r->cells[(r->head + i) % r->cap];
+}
+
+void ring_free(struct ring *r)
+{
+    free(r->cells);
+    free(r);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="2">
+<testsuite tests="4" failures="2">
+<testcase classname="ring.tests" name="empty_ring" time="0.001"/>
+<testcase classname="ring.tests" name="count_caps_at_size" time="0.001"/>
+<testcase classname="ring.tests" name="copy_partial" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/ring.c:29: Expected: [10, 20, 30], Got: [10, 20, -1] </failure>
+</testcase>
+<testcase classname="ring.tests" name="copy_after_wrap" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/ring.c:42: Expected: [3, 4, 5], Got: [3, 4, -1] </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

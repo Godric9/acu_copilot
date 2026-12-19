@@ -1,0 +1,18 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "white_wide"
+      ],
+      "file": "brightness.c",
+      "function": "row_total",
+      "line": 6,
+      "error_type": "integer-overflow",
+      "fix": [
+        "unsigned long total = 0;"
+      ]
+    }
+  ]
+}

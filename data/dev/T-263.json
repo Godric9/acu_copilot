@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "pq.c",
+      "function": "pq_push",
+      "line": 40,
+      "error_type": "memory-leak",
+      "fix": [
+        "free(n);"
+      ]
+    }
+  ]
+}

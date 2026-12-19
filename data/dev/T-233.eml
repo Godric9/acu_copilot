@@ -1,0 +1,69 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [LABELS][VALGRIND] Remplacement d'une étiquette
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Salut,
+
+j'ai une fonction replace_label qui change le texte d'une étiquette
+et qui renvoie la taille de l'ancien texte, pour que le reste du
+programme sache de combien ça a bougé. Chez moi ça affiche la bonne
+taille, par exemple 4 quand je remplace "abcd" par "xy", et la nouvelle
+étiquette est bonne aussi, donc je pensais que c'était bon.
+
+Mais valgrind me met une erreur rouge "Invalid read of size 1" avec un
+nom de fonction de la libc (strlen je crois) appelée depuis
+replace_label. Et chez un camarade qui a copié mon fichier le programme
+a affiché une taille énorme à la place du 4. Moi je n'ai rien eu de
+ce genre.
+
+J'ai regardé mes malloc et ils ont l'air corrects, je mets bien le
+zéro de fin dans new_label. Si vous avez une piste ? Merci d'avance.
+
+Xavier
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="labels.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void release(char *label)
+{
+    free(label);
+}
+
+char *new_label(const char *text)
+{
+    char *label = malloc(strlen(text) + 1);
+
+    if (label == NULL)
+        return NULL;
+    strcpy(label, text);
+    return label;
+}
+
+/* Remplace le texte d'une etiquette, renvoie la taille de l'ancien. */
+size_t replace_label(char **slot, const char *text)
+{
+    char *old = *slot;
+    char *fresh = new_label(text);
+
+    if (fresh == NULL)
+        return 0;
+    release(old);
+    *slot = fresh;
+    return strlen(old);
+}
+--acu-boundary--

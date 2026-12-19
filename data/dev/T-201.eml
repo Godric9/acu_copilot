@@ -1,0 +1,86 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [TAGS][MOULINETTE] Caractères en trop après la jonction
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Désolé de vous déranger encore, je sais que vous devez recevoir
+beaucoup de mails et j'ai peur que ma question soit toute bête. Je
+bloque depuis hier soir sur join_tags.
+
+Trois tests échouent : reused_buffer, short_after_long et empty_left.
+Le seul qui passe est zeroed_buffer. Dans les trois, le début du
+résultat est bon mais il y a des caractères en trop à la fin. J'ai
+affiché pos juste avant la sortie de la fonction et la valeur est
+correcte à chaque fois, donc je ne comprends vraiment pas.
+
+J'ai réécrit la boucle de copy_part trois fois en pensant que c'était
+elle (j'ai même essayé avec un for), mais ça ne change rien. Je me suis
+aussi dit que le '/' était mal placé, sauf que empty_left n'en a pas
+besoin et qu'il échoue quand même.
+
+Pardon si c'est une erreur évidente. Un grand merci d'avance pour le
+temps que vous prenez, et excusez-moi pour ce message un peu long.
+
+Cordialement,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="tags.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static size_t copy_part(char *dst, size_t pos, const char *src)
+{
+    size_t i = 0;
+
+    while (src[i] != '\0')
+    {
+        dst[pos + i] = src[i];
+        i++;
+    }
+    return pos + i;
+}
+
+void join_tags(char *dst, const char *left, const char *right)
+{
+    size_t pos = 0;
+
+    pos = copy_part(dst, pos, left);
+    if (left[0] != '\0' && right[0] != '\0')
+    {
+        dst[pos] = '/';
+        pos++;
+    }
+    pos = copy_part(dst, pos, right);
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="3">
+<testsuite tests="4" failures="3">
+<testcase classname="tags.tests" name="zeroed_buffer" time="0.001"/>
+<testcase classname="tags.tests" name="reused_buffer" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/tags.c:16: Expected: `sea/sky`, Got: `sea/sky########` </failure>
+</testcase>
+<testcase classname="tags.tests" name="short_after_long" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/tags.c:24: Expected: `a/b`, Got: `a/bidays/summer` </failure>
+</testcase>
+<testcase classname="tags.tests" name="empty_left" time="0.001">
+<failure message="1 assertion(s) failed." type="assert">tests/tags.c:34: Expected: `sky`, Got: `sky############` </failure>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

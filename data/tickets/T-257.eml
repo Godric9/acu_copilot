@@ -1,0 +1,83 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [RECORD][MOULINETTE] Deux tests plantent sur les champs longs
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Deux tests de la moulinette plantent chez moi : truncated et
+truncated_last (rouges dans la trace jointe). Les trois autres passent.
+
+Je suis presque sûr que le bug est dans skip_fields, parce que le champ
+qui pose problème vient après plusieurs séparateurs. J'ai essayé de
+compter les ';' à la main avec un printf, ça tombe juste.
+
+Je ne comprends pas pourquoi ça crashe au lieu de simplement renvoyer
+un mauvais résultat. Une piste ?
+
+Merci,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="record.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static const char *skip_fields(const char *line, char sep, int index)
+{
+    while (index > 0)
+    {
+        while (*line != '\0' && *line != sep)
+            line++;
+        if (*line == '\0')
+            return NULL;
+        line++;
+        index--;
+    }
+    return line;
+}
+
+int copy_field(const char *line, char sep, int index, char *out, size_t cap)
+{
+    const char *p = skip_fields(line, sep, index);
+    size_t n = 0;
+
+    if (p == NULL || cap == 0)
+        return -1;
+    while (*p != '\0' && *p != sep)
+    {
+        out[n] = *p;
+        n++;
+        p++;
+    }
+    out[n] = '\0';
+    return (int)n;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="5" failures="2">
+<testsuite tests="5" failures="2">
+<testcase classname="record.tests" name="first_field" time="0.001"/>
+<testcase classname="record.tests" name="middle_field" time="0.001"/>
+<testcase classname="record.tests" name="missing_field" time="0.001"/>
+<testcase classname="record.tests" name="truncated" time="0.001">
+<error message="The test did not finish." type="crash">AddressSanitizer: heap-buffer-overflow </error>
+</testcase>
+<testcase classname="record.tests" name="truncated_last" time="0.001">
+<error message="The test did not finish." type="crash">AddressSanitizer: heap-buffer-overflow </error>
+</testcase>
+</testsuite>
+</testsuites>
+--acu-boundary--

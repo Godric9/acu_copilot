@@ -1,0 +1,96 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [HISTORY][MOULINETTE] Libération de l'historique de navigation
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Mon exercice sur l'historique de navigation passe les 3 tests de la
+moulinette et valgrind ne signale rien chez moi (0 bytes in 0 blocks
+lost). Je voudrais juste être sûr d'avoir bien compris la mémoire.
+
+Dans history_visit, quand on visite une nouvelle page après être revenu
+en arrière, je libère toutes les pages qui étaient devant. Dans
+history_clear, je remonte d'abord jusqu'à la première page avec back,
+puis je libère en avançant avec forward. Est-ce que c'est une façon
+correcte de faire, ou est-ce qu'il y a un cas où on libérerait deux fois
+la même page ? Je n'arrive pas à le prouver sur papier.
+
+Merci de votre réponse.
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="history.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stdlib.h>
+
+struct page
+{
+    int id;
+    struct page *back;
+    struct page *forward;
+};
+
+struct page *history_visit(struct page *current, int id)
+{
+    struct page *created = malloc(sizeof(struct page));
+
+    if (created == NULL)
+        return current;
+    created->id = id;
+    created->back = current;
+    created->forward = NULL;
+    if (current != NULL)
+    {
+        struct page *stale = current->forward;
+
+        while (stale != NULL)
+        {
+            struct page *next = stale->forward;
+            free(stale);
+            stale = next;
+        }
+        current->forward = created;
+    }
+    return created;
+}
+
+struct page *history_back(struct page *current)
+{
+    if (current == NULL || current->back == NULL)
+        return current;
+    return current->back;
+}
+
+void history_clear(struct page *current)
+{
+    while (current != NULL && current->back != NULL)
+        current = current->back;
+    while (current != NULL)
+    {
+        struct page *next = current->forward;
+        free(current);
+        current = next;
+    }
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="3" failures="0">
+<testsuite tests="3" failures="0">
+<testcase classname="history.tests" name="visit_builds_chain" time="0.001"/>
+<testcase classname="history.tests" name="back_stops_at_first_page" time="0.001"/>
+<testcase classname="history.tests" name="visit_drops_forward_pages" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

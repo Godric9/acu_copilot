@@ -1,0 +1,82 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [BOARD][MOULINETTE] Note inférieure au résultat des tests
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html>
+<body>
+<p>Madame, Monsieur,</p>
+<p>J'ai le plaisir de constater que tous les tests de la moulinette
+sont <b>réussis</b> pour mon fichier board.c, dont la trace est jointe
+à ce message. Je m'étonne cependant que la note affichée sur mon
+rendu soit de 17 sur 20, alors que je m'attendais à obtenir la note
+maximale compte tenu de ce résultat.</p>
+<p>Pourriez-vous m'expliquer comment cette note est calculée, et si
+d'autres éléments que les tests y entrent en compte ?</p>
+<p>Avec mes remerciements, je vous prie d'agréer mes salutations
+distinguées.</p>
+
+-- 
+Xavier Login
+ING1 - PSC
+</body></html>
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="board.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+
+static int cell_matches(const char *board, int cols, int row, int col,
+                        char token)
+{
+    return board[row * cols + col] == token;
+}
+
+int longest_streak(const char *board, int cols, int row, char token)
+{
+    int best = 0;
+    int current = 0;
+
+    for (int col = 0; col < cols; col++)
+    {
+        if (cell_matches(board, cols, row, col, token))
+            current++;
+        else
+            current = 0;
+        if (current > best)
+            best = current;
+    }
+    return best;
+}
+
+int count_token(const char *board, int rows, int cols, char token)
+{
+    int total = 0;
+
+    for (int i = 0; i < rows * cols; i++)
+    {
+        if (board[i] == token)
+            total++;
+    }
+    return total;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="board.tests" name="streak_row0" time="0.001"/>
+<testcase classname="board.tests" name="streak_full_row" time="0.001"/>
+<testcase classname="board.tests" name="streak_none" time="0.001"/>
+<testcase classname="board.tests" name="count_o" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

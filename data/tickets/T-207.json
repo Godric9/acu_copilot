@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "banner.c",
+      "function": "make_banner",
+      "line": 13,
+      "error_type": "buffer-overflow",
+      "fix": [
+        "char *out = malloc(len + 7);"
+      ]
+    }
+  ]
+}

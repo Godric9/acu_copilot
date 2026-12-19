@@ -1,0 +1,71 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [EVENS][VALGRIND] Plantage en gardant les nombres pairs
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Ma fonction collect_evens marche bien quand j'ai deux ou trois nombres
+pairs dans le tableau, mais dès que j'en ai plus ça plante. Parfois
+c'est un segfault, parfois "free(): invalid next size" à la fin du
+programme, et une fois ça a juste marché.
+
+J'ai lancé valgrind et il m'écrit "Invalid write of size 4" avec un
+numéro de ligne, mais je ne vois pas ce qui est faux sur cette ligne, je
+mets bien la valeur dans la case suivante.
+
+Je ne comprends pas pourquoi ça dépend du nombre de pairs. Vous pouvez
+regarder ?
+
+Merci,
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="evens.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+static int is_even(int value)
+{
+    return value % 2 == 0;
+}
+
+int *collect_evens(const int *src, size_t n, size_t *out_len)
+{
+    size_t cap = 2;
+    size_t len = 0;
+    int *res = malloc(cap * sizeof(int));
+
+    if (res == NULL)
+        return NULL;
+    for (size_t i = 0; i < n; i++)
+    {
+        if (!is_even(src[i]))
+            continue;
+        if (len == cap)
+        {
+            cap *= 2;
+            int *bigger = realloc(res, cap);
+            if (bigger == NULL)
+            {
+                free(res);
+                return NULL;
+            }
+            res = bigger;
+        }
+        res[len++] = src[i];
+    }
+    *out_len = len;
+    return res;
+}
+--acu-boundary--

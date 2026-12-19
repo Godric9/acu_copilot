@@ -1,0 +1,15 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "queue.c",
+      "function": "detach_head",
+      "line": 34,
+      "error_type": "unchecked-null",
+      "fix": [
+        "return NULL;"
+      ]
+    }
+  ]
+}

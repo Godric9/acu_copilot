@@ -1,0 +1,18 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "limit_included"
+      ],
+      "file": "filter.c",
+      "function": "is_kept",
+      "line": 6,
+      "error_type": "wrong-condition",
+      "fix": [
+        "return value >= limit;"
+      ]
+    }
+  ]
+}

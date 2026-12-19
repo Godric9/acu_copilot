@@ -1,0 +1,79 @@
+From: Xavier Login <xavier.login@epita.fr>
+To: assistants@tickets.example
+Subject: [CHAMPS][MOULINETTE] Restes de texte après un champ copié
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="acu-boundary"
+
+--acu-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour
+
+Tous mes tests passent chez moi et la trace de la moulinette est
+verte, pourtant mon programme principal ne marche pas comme je veux.
+
+Je lis des lignes comme "pomme;rouge;12" et je copie le premier champ
+dans un tampon que je réutilise pour toutes les lignes. Quand la ligne
+suivante a un nom plus court, par exemple "kiwi;vert;3" après
+"banane;jaune;5", j'ai "kiwine" qui s'affiche, comme s'il restait le "ne"
+de l'ancien nom. Le nombre que me renvoie copy_field est bon (4) et le
+tampon est assez grand, j'ai mis 64.
+
+Je soupçonne field_len parce que c'est elle qui compte les lettres,
+mais je n'ai pas réussi à voir ce qui cloche.
+
+Merci
+
+-- 
+Xavier Login
+ING1 - PSC
+--acu-boundary
+Content-Type: text/x-csrc; charset=utf-8
+Content-Disposition: attachment; filename="fields.c"
+Content-Transfer-Encoding: 8bit
+
+#include <stddef.h>
+#include <stdlib.h>
+
+static size_t field_len(const char *record, char delim)
+{
+    size_t len = 0;
+
+    while (record[len] != '\0' && record[len] != delim)
+        len++;
+    return len;
+}
+
+size_t copy_field(char *dst, const char *record, char delim)
+{
+    size_t len = field_len(record, delim);
+
+    for (size_t i = 0; i < len; i++)
+        dst[i] = record[i];
+    return len;
+}
+
+char *take_field(const char *record, char delim)
+{
+    char *out = calloc(field_len(record, delim) + 1, 1);
+
+    if (out == NULL)
+        return NULL;
+    copy_field(out, record, delim);
+    return out;
+}
+--acu-boundary
+Content-Type: text/xml; charset=utf-8
+Content-Disposition: attachment; filename="trace.xml"
+Content-Transfer-Encoding: 8bit
+
+<testsuites tests="4" failures="0">
+<testsuite tests="4" failures="0">
+<testcase classname="fields.tests" name="first_field" time="0.001"/>
+<testcase classname="fields.tests" name="no_delimiter" time="0.001"/>
+<testcase classname="fields.tests" name="empty_field" time="0.001"/>
+<testcase classname="fields.tests" name="take_field_copy" time="0.001"/>
+</testsuite>
+</testsuites>
+--acu-boundary--

@@ -1,0 +1,19 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "trace",
+      "failed_tests": [
+        "single_space",
+        "full_sentence"
+      ],
+      "file": "kinds.c",
+      "function": "count_kinds",
+      "line": 15,
+      "error_type": "uninitialized-variable",
+      "fix": [
+        "counts[2] = 0;"
+      ]
+    }
+  ]
+}

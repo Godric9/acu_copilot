@@ -1,0 +1,18 @@
+{
+  "netiquette": [],
+  "problems": [
+    {
+      "category": "code",
+      "file": "history.c",
+      "function": "history_back",
+      "line": 50,
+      "error_type": "wrong-return-value",
+      "fix": [
+        "return 0;"
+      ]
+    },
+    {
+      "category": "notation"
+    }
+  ]
+}
