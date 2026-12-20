@@ -8,6 +8,8 @@ Projet étudiant (EPITA SCIA, module agentique). Non affilié aux ACU ni à l'EP
 
 Démonstration filmée : [vidéo sur Google Drive](https://drive.google.com/file/d/1aOydBSQrvC6fviJg9_6q8GPn-YLWczp-/view?usp=sharing).
 
+Rapport : [rapport/rapport.pdf](rapport/rapport.pdf), avec la partie vie privée et RGPD. Slides de soutenance : [PDF](slides/slides.pdf) et [version animée](slides/slides.html), à télécharger puis à ouvrir dans un navigateur.
+
 ## Architecture
 
 Le traitement d'un ticket est un graphe LangGraph. Le schéma montre la variante complète, `memory`.
