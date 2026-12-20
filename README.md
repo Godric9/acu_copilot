@@ -4,6 +4,53 @@ Agent qui aide les assistants d'une piscine de C à traiter les tickets des él�
 
 Projet étudiant (EPITA SCIA, module agentique). Non affilié aux ACU ni à l'EPITA. Toutes les données sont synthétiques, et l'inférence est strictement locale (Ollama).
 
+Équipe : Godric Bouteloup, Damien Duthou, Kim Tayant-Serrat.
+
+Démonstration filmée : [vidéo sur Google Drive](https://drive.google.com/file/d/1aOydBSQrvC6fviJg9_6q8GPn-YLWczp-/view?usp=sharing).
+
+## Architecture
+
+Le traitement d'un ticket est un graphe LangGraph. Le schéma montre la variante complète, `memory`.
+
+```mermaid
+flowchart TD
+    lecture[Lecture du ticket] --> formelles[Nétiquette, règles formelles]
+    formelles -->|règle enfreinte| rejet[Rejet motivé]
+    formelles -->|conforme| floues[Nétiquette, règles floues]
+    floues --> classement[Classification en problèmes]
+    classement --> plan[Planification]
+    plan --> etape[Étape du plan : compiler, tester, diagnostiquer]
+    etape -->|étape suivante| etape
+    plan -->|rien à déboguer| rappel[Rappel de cas validés]
+    etape -->|plan fini| rappel
+    rappel --> redaction[Rédaction du brouillon]
+    redaction --> critique[Critique]
+    critique -->|refusé, 2 fois au plus| redaction
+    critique --> validation[Validation par l'assistant]
+    validation --> ecriture[Écriture finale]
+
+    classDef modele fill:#dcebfd,stroke:#257de0,color:#191919
+    classDef humain fill:#fde6d8,stroke:#f47230,color:#191919
+    class floues,classement,plan,etape,redaction,critique modele
+    class validation humain
+```
+
+En bleu, les étapes qui appellent le modèle. En orange, la décision humaine. Le reste est du code sans modèle.
+
+| Variante | Motif ajouté à la précédente | Fichiers dans `src/acu` |
+|---|---|---|
+| `base` | garde-fous, sorties structurées, validation humaine | `graph.py`, `netiquette.py`, `model.py` |
+| `tools` | exécution du code de l'élève | `nodes/investigate.py`, `tools.py` |
+| `critique` | relecture et révision du brouillon | `nodes/critique.py`, `leak.py` |
+| `planner` | planificateur et exécutant | `nodes/plan.py` |
+| `memory` | mémoire à long terme | `nodes/recall.py`, `memory.py` |
+
+Docker Compose lance ces services :
+
+- `app` traite les tickets et les campagnes en ligne de commande ; `web` est le site de validation. Ils partagent la même image.
+- `sandbox` compile et exécute le code de l'élève. Ce conteneur n'a pas de réseau : `app` et `web` l'appellent en MCP par un socket Unix.
+- Ollama sert `qwen3:8b` et `llama3.2`, sur la machine hôte (Mac) ou dans un conteneur (Linux).
+
 ## Prérequis
 
 - Docker et Docker Compose
